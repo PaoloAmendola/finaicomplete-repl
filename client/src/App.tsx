@@ -8,6 +8,7 @@ import Dashboard from "@/pages/dashboard";
 import Transactions from "@/pages/transactions";
 import Accounts from "@/pages/accounts";
 import Cards from "@/pages/cards";
+import Parceladas from "@/pages/parceladas";
 import Planning from "@/pages/planning";
 import Bills from "@/pages/bills";
 import FixedCosts from "@/pages/fixed-costs";
@@ -22,6 +23,7 @@ function Router() {
       <Route path="/transactions" component={Transactions} />
       <Route path="/accounts" component={Accounts} />
       <Route path="/cards" component={Cards} />
+      <Route path="/parceladas" component={Parceladas} />
       <Route path="/planning" component={Planning} />
       <Route path="/bills" component={Bills} />
       <Route path="/fixed-costs" component={FixedCosts} />

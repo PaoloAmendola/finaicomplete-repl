@@ -1,11 +1,12 @@
 import { useLocation } from "wouter";
-import { Home, List, Wallet, CreditCard, Target, Repeat } from "lucide-react";
+import { Home, List, Wallet, CreditCard, Target, Repeat, Calendar } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const navItems = [
   { path: "/", icon: Home, label: "Dashboard", testId: "nav-dashboard" },
   { path: "/transactions", icon: List, label: "Transações", testId: "nav-transactions" },
   { path: "/accounts", icon: Wallet, label: "Contas", testId: "nav-accounts" },
+  { path: "/parceladas", icon: Calendar, label: "Parceladas", testId: "nav-installments" },
   { path: "/fixed-costs", icon: Repeat, label: "Custos Fixos", testId: "nav-fixed-costs" },
   { path: "/planning", icon: Target, label: "Planejamento", testId: "nav-planning" },
 ];
@@ -22,10 +23,10 @@ export default function BottomNavigation() {
     <nav className="bottom-nav">
       <div className="flex justify-around items-center py-3 px-2 relative">
         <div 
-          className="tab-indicator w-1/5" 
+          className="tab-indicator w-1/6" 
           style={{ 
-            left: `${getActiveIndex() * 20}%`,
-            width: "20%" 
+            left: `${getActiveIndex() * (100/6)}%`,
+            width: `${100/6}%` 
           }}
         />
         {navItems.map((item, index) => {

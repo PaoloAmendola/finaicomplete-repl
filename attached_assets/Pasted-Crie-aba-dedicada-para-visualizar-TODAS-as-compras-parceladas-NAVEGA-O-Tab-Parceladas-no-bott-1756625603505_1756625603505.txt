@@ -1,0 +1,155 @@
+Crie aba dedicada para visualizar TODAS as compras parceladas:
+
+NAVEGAÇÃO:
+
+Tab “Parceladas” no bottom navigation
+OU seção especial “Minhas Parceladas” no dashboard
+HEADER CONSOLIDADO:
+
+Total parcelado ativo: R$ 8.456,00
+Parcelas pagas: R$ 2.340,00 (28%)
+Saldo restante: R$ 6.116,00 (72%)
+Tempo médio restante: 8 meses
+FILTROS E VISUALIZAÇÃO:
+
+Filtros: Todos cartões, Por cartão, Por status
+View modes: Lista, Timeline, Por mês
+Ordenação: Data compra, Valor, Vencimento próximo
+LISTA CONSOLIDADA (Acordeão):
+Todas as compras parceladas de TODOS os cartões:
+
+📱 iPhone 15 Pro - Cartão Nubank
+
+Valor total: R$ 5.999,00 em 12x
+Comprado em: 15/Nov/2023
+Status: 🟡 1 parcela em atraso (+3 dias)
+Progresso: ████░░░░ 4/12 pagas (R$ 2.000)
+Restam: R$ 3.999 em 8 parcelas
+Próxima: R$ 500 vence em 5 dias
+[Expandir para ver parcelas individuais]
+├─ Parcela 1/12: ✅ R$ 500 - Paga 15/Dez
+├─ Parcela 2/12: ✅ R$ 500 - Paga 15/Jan
+├─ Parcela 3/12: ✅ R$ 500 - Paga 15/Fev
+├─ Parcela 4/12: ✅ R$ 500 - Paga 15/Mar
+├─ Parcela 5/12: 🔴 R$ 500 - Vencida há 3 dias (+juros R$ 4,95)
+├─ Parcela 6/12: 🟡 R$ 500 - Vence em 5 dias
+├─ Parcela 7/12: 🔵 R$ 500 - Vence 15/Jun
+└─ … até parcela 12
+
+💻 Notebook Dell - Cartão Itaú
+
+Valor total: R$ 2.400,00 em 10x
+Status: 🟢 Em dia
+Progresso: ██████░░ 6/10 pagas (R$ 1.440)
+Restam: R$ 960 em 4 parcelas
+RESUMO POR STATUS:
+
+🟢 Em dia: 8 compras (R$ 4.560)
+🟡 Próximas: 2 compras (R$ 890)
+🔴 Atrasadas: 1 compra (R$ 505 + juros)
+🔵 Futuras: 15 compras (R$ 2.161)
+VIEW “TIMELINE MENSAL”:
+Calendário mostrando todas as parcelas por mês:
+
+JANEIRO 2024:
+
+Parcela iPhone (5/12): R$ 500 - ATRASADA
+Parcela Notebook (7/10): R$ 240 - Em dia
+Parcela Geladeira (3/6): R$ 350 - Em dia
+TOTAL JANEIRO: R$ 1.090
+FEVEREIRO 2024:
+
+Parcela iPhone (6/12): R$ 500 - Próxima
+Parcela Notebook (8/10): R$ 240 - Programada
+TOTAL FEVEREIRO: R$ 740
+VIEW “POR CARTÃO”:
+Agrupamento por cartão:
+📳 NUBANK (4 compras ativas):
+
+Total parcelado: R$ 4.567,00
+Em dia: R$ 2.890,00
+Atrasado: R$ 505,00
+💳 ITAÚ (2 compras ativas):
+
+Total parcelado: R$ 1.890,00
+Em dia: R$ 1.890,00
+ACTIONS GLOBAIS:
+
+“Pagar todas em atraso” (R$ 505,00)
+“Antecipar próximas” (escolher quais)
+“Simular quitação” (ver economia de juros)
+“Exportar extrato” (PDF com todas)
+MODAL “SIMULAR QUITAÇÃO”:
+Para compra selecionada:
+
+Valor restante: R$ 3.999,00 (8 parcelas)
+Desconto quitação: R$ 200,00 (5%)
+Valor à vista: R$ 3.799,00
+Economia: R$ 200,00
+“Confirmar quitação antecipada”
+ALERTAS INTELIGENTES:
+
+“💡 Quitando iPhone agora, economiza R$ 200”
+“⚠️ Fatura Nubank vai subir para R$ 1.240 mês que vem”
+“📊 30% da sua renda está comprometida com parcelas”
+ANÁLISE AVANÇADA:
+
+Gráfico evolução do endividamento
+Projeção próximos 6 meses
+% da renda comprometida
+Comparação com brasileiros (benchmark)
+Configure visão completa de todas as parceladas.
+
+
+Implemente sistema de upload de extratos:
+
+INTERFACE DE UPLOAD:
+
+Drag & drop area elegante
+Support: PDF, JPG, PNG
+Preview da imagem/PDF
+Progress bar durante upload
+Feedback visual de sucesso/erro
+OCR PARA EXTRATOS:
+Modal de processamento:
+
+LOADING INTELIGENTE:
+“Analisando documento…”
+“Extraindo transações…”
+“Categorizando gastos…”
+Progress bar por etapa
+RESULTADO PREVIEW:
+Lista transações detectadas
+Cada linha: data, descrição, valor
+Confidence score por transação
+Problemas detectados (destacados)
+REVISÃO E CORREÇÃO:
+Transações editáveis
+Auto-categorização por descrição
+Matching com transações existentes
+Duplicatas detectadas (skip)
+MATCHING INTELIGENTE:
+
+Compara com transações existentes
+Detecta duplicatas por valor+data
+Sugere merge de similares
+Flagging de inconsistências
+IMPORT EM LOTE:
+
+Checkbox para selecionar quais importar
+“Importar todas” / “Importar selecionadas”
+Preview do impacto nos totais
+Confirmação antes de salvar
+TIPOS DE EXTRATO SUPORTADOS:
+
+Extrato bancário (múltiplas transações)
+Fatura cartão de crédito
+Extrato de conta corrente
+Comprovantes PIX/TED
+FALLBACK MANUAL:
+
+Se OCR falhar: opção entrada manual
+Template para entrada rápida
+Copy/paste de texto
+Configure import robusto e inteligente.
+
