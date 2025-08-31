@@ -17,7 +17,7 @@ import { useToast } from '@/hooks/use-toast';
 import { billFormSchema, type BillFormData } from '@/utils/form-validations';
 
 interface BillFormProps {
-  mode: 'create' | 'edit';
+  mode: 'create' | 'edit' | 'view';
   initialData?: Partial<BillFormData>;
   onSubmit: (data: BillFormData) => Promise<void>;
   onCancel: () => void;

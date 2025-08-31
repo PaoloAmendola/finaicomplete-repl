@@ -1,4 +1,4 @@
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { CardForm } from '@/components/forms/card-form';
 import type { CardFormData } from '@/utils/form-validations';
 import { useUI } from '@/contexts/ui-context';
@@ -28,6 +28,9 @@ export function CardModal() {
           <DialogTitle>
             {mode === 'create' ? 'Novo Cartão' : 'Editar Cartão'}
           </DialogTitle>
+          <DialogDescription>
+            {mode === 'create' ? 'Cadastre um novo cartão de crédito para monitoramento.' : 'Edite as informações deste cartão.'}
+          </DialogDescription>
         </DialogHeader>
         
         <CardForm

@@ -14,7 +14,7 @@ import { useToast } from '@/hooks/use-toast';
 import { cardFormSchema, type CardFormData } from '@/utils/form-validations';
 
 interface CardFormProps {
-  mode: 'create' | 'edit';
+  mode: 'create' | 'edit' | 'view';
   initialData?: Partial<CardFormData>;
   onSubmit: (data: CardFormData) => Promise<void>;
   onCancel: () => void;

@@ -1,4 +1,4 @@
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { TransactionForm } from '@/components/forms/transaction-form';
 import type { TransactionFormData } from '@/utils/form-validations';
 import { useUI } from '@/contexts/ui-context';
@@ -28,6 +28,9 @@ export function TransactionModal() {
           <DialogTitle>
             {mode === 'create' ? 'Nova Transação' : 'Editar Transação'}
           </DialogTitle>
+          <DialogDescription>
+            {mode === 'create' ? 'Adicione uma nova receita ou despesa ao seu histórico financeiro.' : 'Edite os detalhes desta transação.'}
+          </DialogDescription>
         </DialogHeader>
         
         <TransactionForm

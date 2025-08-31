@@ -11,7 +11,7 @@ import { Input } from "@/components/ui/input";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Separator } from "@/components/ui/separator";
 import { useToast } from "@/hooks/use-toast";
 import { mockTransactions, mockCartoes } from "@/data/mock-data";
@@ -541,6 +541,9 @@ export default function AIChat() {
                 <Minimize2 className="w-4 h-4" />
               </Button>
             </DialogTitle>
+            <DialogDescription>
+              Converse com seu assistente financeiro pessoal para receber insights e análises.
+            </DialogDescription>
           </DialogHeader>
           
           <div className="flex-1 flex flex-col h-full">
@@ -703,6 +706,9 @@ export default function AIChat() {
               <Mic className="w-5 h-5" />
               <span>Reconhecimento de Voz</span>
             </DialogTitle>
+            <DialogDescription>
+              Use sua voz para fazer perguntas financeiras ao assistente.
+            </DialogDescription>
           </DialogHeader>
           
           <div className="space-y-4">
@@ -752,6 +758,9 @@ export default function AIChat() {
               <Camera className="w-5 h-5" />
               <span>Análise de Recibo</span>
             </DialogTitle>
+            <DialogDescription>
+              Digitalize recibos para extrair informações de transações automaticamente.
+            </DialogDescription>
           </DialogHeader>
           
           <div className="space-y-4">

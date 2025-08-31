@@ -19,7 +19,7 @@ import { useToast } from '@/hooks/use-toast';
 import { transactionFormSchema, type TransactionFormData, formatCurrency } from '@/utils/form-validations';
 
 interface TransactionFormProps {
-  mode: 'create' | 'edit';
+  mode: 'create' | 'edit' | 'view';
   initialData?: Partial<TransactionFormData>;
   onSubmit: (data: TransactionFormData) => Promise<void>;
   onCancel: () => void;

@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogDescription } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Slider } from "@/components/ui/slider";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -318,6 +318,9 @@ export default function Transactions() {
               <DialogContent className="max-w-md max-h-[80vh]">
                 <DialogHeader>
                   <DialogTitle>Filtros Avançados</DialogTitle>
+                  <DialogDescription>
+                    Configure filtros detalhados para refinar sua busca de transações.
+                  </DialogDescription>
                 </DialogHeader>
                 <ScrollArea className="max-h-[60vh]">
                   <div className="space-y-6 p-1">

@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogDescription } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -451,6 +451,9 @@ export default function Bills() {
         <DialogContent className="max-w-md">
           <DialogHeader>
             <DialogTitle>Marcar como Paga - {selectedBill?.name}</DialogTitle>
+            <DialogDescription>
+              Confirme o pagamento desta conta e registre os detalhes da transação.
+            </DialogDescription>
           </DialogHeader>
           
           {selectedBill && (

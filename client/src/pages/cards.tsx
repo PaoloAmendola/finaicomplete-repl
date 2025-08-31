@@ -10,7 +10,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogDescription } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -663,6 +663,9 @@ export default function Cards() {
         <DialogContent className="max-w-md">
           <DialogHeader>
             <DialogTitle>Marcar Parcela Como Paga</DialogTitle>
+            <DialogDescription>
+              Registre o pagamento desta parcela do cartão de crédito.
+            </DialogDescription>
           </DialogHeader>
           
           {selectedParcela && selectedCompra && (

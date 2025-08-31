@@ -60,7 +60,7 @@ Analise a pergunta do usuário e forneça uma resposta completa e útil.`;
         ],
         response_format: { type: "json_object" },
         temperature: 0.7,
-        max_tokens: 1000
+        max_completion_tokens: 1000
       });
 
       const aiResponse = JSON.parse(response.choices[0].message.content || '{}');
@@ -104,7 +104,7 @@ Responda com JSON: { "message": string, "canSpend": boolean, "impact": "low"|"me
         ],
         response_format: { type: "json_object" },
         temperature: 0.5,
-        max_tokens: 500
+        max_completion_tokens: 500
       });
 
       const aiResponse = JSON.parse(response.choices[0].message.content || '{}');
@@ -163,7 +163,7 @@ Responda com JSON: { "message": string, "insights": string[], "suggestions": str
         ],
         response_format: { type: "json_object" },
         temperature: 0.6,
-        max_tokens: 600
+        max_completion_tokens: 600
       });
 
       const aiResponse = JSON.parse(response.choices[0].message.content || '{}');

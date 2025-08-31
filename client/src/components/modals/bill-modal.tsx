@@ -1,4 +1,4 @@
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { BillForm } from '@/components/forms/bill-form';
 import type { BillFormData } from '@/utils/form-validations';
 import { useUI } from '@/contexts/ui-context';
@@ -13,10 +13,20 @@ export function BillModal() {
   const initialData = modal.data;
 
   const handleSubmit = async (data: BillFormData) => {
+    // Transformar dados do formulário para o formato do banco
+    const billData = {
+      name: data.nome,
+      amount: data.valor.toString(),
+      dueDate: new Date(data.vencimento),
+      category: data.categoria,
+      status: 'pending' as const,
+      isRecurring: data.recorrente
+    };
+
     if (mode === 'create') {
-      await addBill(data);
+      await addBill(billData as any);
     } else {
-      await updateBill(initialData?.id, data);
+      await updateBill(initialData?.id, billData as any);
     }
     closeModal();
   };
@@ -28,6 +38,9 @@ export function BillModal() {
           <DialogTitle>
             {mode === 'create' ? 'Nova Conta' : 'Editar Conta'}
           </DialogTitle>
+          <DialogDescription>
+            {mode === 'create' ? 'Cadastre uma nova conta a pagar ou recorrente.' : 'Edite as informações desta conta.'}
+          </DialogDescription>
         </DialogHeader>
         
         <BillForm
