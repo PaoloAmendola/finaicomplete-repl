@@ -1,0 +1,143 @@
+Desenvolva sistema profissional de cartões com gestão de compras parceladas:
+
+ESTRUTURA DE DADOS:
+Separe em dois níveis:
+
+COMPRA PRINCIPAL: “Tênis Netshoes - R$ 400 em 4x”
+PARCELAS INDIVIDUAIS: 4 parcelas de R$ 100 cada
+OVERVIEW DE CARTÕES:
+
+Cards visuais estilo “cartão real” com gradientes
+Informações críticas:
+Nome + últimos 4 dígitos
+Saldo devedor total: R$ 2.847,30
+Limite disponível: R$ 2.152,70 / R$ 5.000
+Progress bar com cores por %:
+Verde: 0-70%
+Amarelo: 70-85%
+Vermelho: 85-100%
+Próxima fatura: R$ 847 (vence 8 dias)
+DASHBOARD SALDO DEVEDOR:
+Para cada cartão, exiba:
+
+Total parcelado global: R$ 3.456,00
+Fatura atual (este mês): R$ 847,30
+Valor em atraso: R$ 125,50 (se houver)
+Projeção próximos 3 meses:
+Fev: R$ 523,30
+Mar: R$ 445,80
+Abr: R$ 322,10
+SEÇÃO “COMPRAS PARCELADAS”:
+Lista em acordeão (expand/collapse):
+
+// Exemplo de estrutura
+const compraParcelada = {
+  id: '1',
+  descricao: 'Notebook Dell Inspiron',
+  valor_total: 2400,
+  numero_parcelas: 12,
+  categoria: 'Tecnologia',
+  data_compra: '2024-01-15',
+  cartao_id: 'nubank_1',
+  parcelas: [
+    {
+      numero_parcela: 1,
+      valor_parcela: 200,
+      data_vencimento: '2024-02-10',
+      status: 'paga',
+      paid_at: '2024-02-09'
+    },
+    {
+      numero_parcela: 2,
+      valor_parcela: 200,
+      data_vencimento: '2024-03-10',
+      status: 'pendente',
+      dias_em_atraso: 0
+    }
+    // ... até parcela 12
+  ]
+};
+VISUAL POR COMPRA (Acordeão):
+Header da compra (sempre visível):
+
+“💻 Notebook Dell - R$ 2.400 em 12x”
+Progress: “Pagas: 2/12 (R$ 400)”
+Restantes: “R$ 2.000 em 10 parcelas”
+Status geral: “Em dia” ou “1 em atraso”
+Ao expandir, mostra parcelas individuais:
+
+Parcela 1/12: ✅ R$ 200 - Paga em 09/Fev
+Parcela 2/12: 🟡 R$ 200 - Vence em 3 dias
+Parcela 3/12: 🔵 R$ 200 - Vence 10/Mar
+…
+CORES POR STATUS DA PARCELA:
+
+🔴 Vencida (com dias + juros/multa)
+🟡 Pendente (vence hoje/amanhã)
+🟢 Paga
+🔵 Programada (futuras)
+FATURA DINÂMICA AUTOMÁTICA:
+Gera fatura automaticamente por mês:
+
+function gerarFaturaMes(mes, ano, parcelas) {
+  const faturaDoMes = parcelas.filter(p => 
+    p.data_vencimento.getMonth() === mes && 
+    p.data_vencimento.getFullYear() === ano
+  );
+  
+  return {
+    periodo: `${mes}/${ano}`,
+    parcelas: faturaDoMes,
+    total: faturaDoMes.reduce((acc, p) => acc + p.valor_parcela, 0),
+    total_com_juros: calcularTotalComJuros(faturaDoMes),
+    status: 'aberta' // aberta, fechada, paga, vencida
+  };
+}
+PÁGINA FATURA DETALHADA:
+
+Header: “Fatura Janeiro/2024 - R$ 1.247,30”
+Status visual da fatura
+Lista de todas as parcelas da fatura:
+Notebook Dell - Parcela 3/12 - R$ 200
+iPhone 15 - Parcela 1/6 - R$ 450
+Tênis Nike - Parcela 2/4 - R$ 150
+Totais:
+Subtotal: R$ 1.200,00
+Juros por atraso: R$ 23,50
+Multa: R$ 23,80
+TOTAL: R$ 1.247,30
+Actions: “Marcar fatura como paga”, “Pagar parcelas selecionadas”
+GESTÃO INDIVIDUAL DE PARCELAS:
+Botões por parcela:
+
+“Marcar como paga” (atualiza status)
+“Antecipar pagamento” (pagar antes do vencimento)
+“Negociar” (para vencidas)
+MODAL “MARCAR PARCELA COMO PAGA”:
+
+Compra: Notebook Dell (Parcela 3/12)
+Valor original: R$ 200,00
+Juros (se vencida): R$ 1,98
+Multa (se vencida): R$ 4,00
+Total: R$ 205,98
+Data pagamento: [hoje]
+Observações: [opcional]
+AUTOMAÇÕES INTELIGENTES:
+
+Cálculo automático status por parcela
+Geração de faturas mensais
+Alerta quando 30% da renda em parcelas
+Resumo: “Você tem R$ 720 na fatura de agosto”
+Projeção: “Se continuar comprando assim, fatura de dezembro será R$ 1.200”
+CALENDÁRIO DE PARCELAS:
+
+View mensal com todas as parcelas
+Cores por status
+Total por dia/semana
+Filtros por cartão
+AÇÕES EM LOTE:
+
+“Pagar todas do mês”
+“Antecipar parcelas selecionadas”
+“Marcar fatura como paga”
+Configure sistema de cartão nível bancário profissional.

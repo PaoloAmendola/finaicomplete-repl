@@ -6,6 +6,7 @@ import {
   FinancialGoal, 
   RecurringExpense 
 } from "@shared/schema";
+import { CompraParcelada, Cartao, Parcela } from "@/utils/installment-calculations";
 
 export const mockTransactions: Transaction[] = [
   // November 2024 - Recent transactions
@@ -924,4 +925,402 @@ export const projectionData = [
   { month: "Set 25", value: 41317 },
   { month: "Out 25", value: 44164 },
   { month: "Nov 25", value: 47011 },
+];
+
+// Sistema Avançado de Cartões e Parcelamento
+
+export const mockCartoes: Cartao[] = [
+  {
+    id: 'nubank_1',
+    nome: 'Nubank Mastercard',
+    banco: 'Nubank',
+    ultimos_digitos: '8374',
+    limite_total: 5000.00,
+    limite_disponivel: 2152.70,
+    saldo_devedor: 2847.30,
+    proxima_fatura: {
+      valor: 847.30,
+      vencimento: new Date('2024-11-20'),
+      dias_para_vencer: 8
+    },
+    cor_gradiente: 'from-purple-600 to-purple-800',
+    tipo: 'credito',
+    ativo: true
+  },
+  {
+    id: 'itau_visa_1',
+    nome: 'Itaú Visa Platinum',
+    banco: 'Itaú',
+    ultimos_digitos: '2847',
+    limite_total: 8000.00,
+    limite_disponivel: 6800.00,
+    saldo_devedor: 1200.00,
+    proxima_fatura: {
+      valor: 456.80,
+      vencimento: new Date('2024-11-25'),
+      dias_para_vencer: 13
+    },
+    cor_gradiente: 'from-blue-600 to-blue-800',
+    tipo: 'credito',
+    ativo: true
+  },
+  {
+    id: 'santander_1',
+    nome: 'Santander Mastercard Black',
+    banco: 'Santander',
+    ultimos_digitos: '9241',
+    limite_total: 12000.00,
+    limite_disponivel: 11250.00,
+    saldo_devedor: 750.00,
+    proxima_fatura: {
+      valor: 189.90,
+      vencimento: new Date('2024-12-05'),
+      dias_para_vencer: 23
+    },
+    cor_gradiente: 'from-red-600 to-red-800',
+    tipo: 'credito',
+    ativo: true
+  }
+];
+
+export const mockComprasParceladas: CompraParcelada[] = [
+  // Notebook Dell - Cartão Nubank
+  {
+    id: 'compra_1',
+    descricao: 'Notebook Dell Inspiron 15 5000',
+    valor_total: 2400.00,
+    numero_parcelas: 12,
+    categoria: 'Tecnologia',
+    data_compra: new Date('2024-01-15'),
+    cartao_id: 'nubank_1',
+    loja: 'Dell Store',
+    tipo_compra: 'online',
+    parcelas: [
+      {
+        numero_parcela: 1,
+        valor_parcela: 200.00,
+        data_vencimento: new Date('2024-02-10'),
+        status: 'paga',
+        paid_at: new Date('2024-02-09')
+      },
+      {
+        numero_parcela: 2,
+        valor_parcela: 200.00,
+        data_vencimento: new Date('2024-03-10'),
+        status: 'paga',
+        paid_at: new Date('2024-03-08')
+      },
+      {
+        numero_parcela: 3,
+        valor_parcela: 200.00,
+        data_vencimento: new Date('2024-04-10'),
+        status: 'paga',
+        paid_at: new Date('2024-04-09')
+      },
+      {
+        numero_parcela: 4,
+        valor_parcela: 200.00,
+        data_vencimento: new Date('2024-05-10'),
+        status: 'paga',
+        paid_at: new Date('2024-05-07')
+      },
+      {
+        numero_parcela: 5,
+        valor_parcela: 200.00,
+        data_vencimento: new Date('2024-06-10'),
+        status: 'paga',
+        paid_at: new Date('2024-06-08')
+      },
+      {
+        numero_parcela: 6,
+        valor_parcela: 200.00,
+        data_vencimento: new Date('2024-07-10'),
+        status: 'paga',
+        paid_at: new Date('2024-07-09')
+      },
+      {
+        numero_parcela: 7,
+        valor_parcela: 200.00,
+        data_vencimento: new Date('2024-08-10'),
+        status: 'paga',
+        paid_at: new Date('2024-08-12'),
+        dias_em_atraso: 2,
+        valor_com_juros: 208.00,
+        valor_multa: 4.00
+      },
+      {
+        numero_parcela: 8,
+        valor_parcela: 200.00,
+        data_vencimento: new Date('2024-09-10'),
+        status: 'paga',
+        paid_at: new Date('2024-09-09')
+      },
+      {
+        numero_parcela: 9,
+        valor_parcela: 200.00,
+        data_vencimento: new Date('2024-10-10'),
+        status: 'paga',
+        paid_at: new Date('2024-10-08')
+      },
+      {
+        numero_parcela: 10,
+        valor_parcela: 200.00,
+        data_vencimento: new Date('2024-11-10'),
+        status: 'vencida',
+        dias_em_atraso: 2,
+        valor_com_juros: 208.00,
+        valor_multa: 4.00
+      },
+      {
+        numero_parcela: 11,
+        valor_parcela: 200.00,
+        data_vencimento: new Date('2024-12-10'),
+        status: 'programada'
+      },
+      {
+        numero_parcela: 12,
+        valor_parcela: 200.00,
+        data_vencimento: new Date('2025-01-10'),
+        status: 'programada'
+      }
+    ]
+  },
+  
+  // iPhone 15 - Cartão Itaú
+  {
+    id: 'compra_2',
+    descricao: 'iPhone 15 Pro 128GB',
+    valor_total: 2700.00,
+    numero_parcelas: 6,
+    categoria: 'Tecnologia',
+    data_compra: new Date('2024-09-20'),
+    cartao_id: 'itau_visa_1',
+    loja: 'Apple Store',
+    tipo_compra: 'presencial',
+    parcelas: [
+      {
+        numero_parcela: 1,
+        valor_parcela: 450.00,
+        data_vencimento: new Date('2024-10-25'),
+        status: 'paga',
+        paid_at: new Date('2024-10-23')
+      },
+      {
+        numero_parcela: 2,
+        valor_parcela: 450.00,
+        data_vencimento: new Date('2024-11-25'),
+        status: 'pendente'
+      },
+      {
+        numero_parcela: 3,
+        valor_parcela: 450.00,
+        data_vencimento: new Date('2024-12-25'),
+        status: 'programada'
+      },
+      {
+        numero_parcela: 4,
+        valor_parcela: 450.00,
+        data_vencimento: new Date('2025-01-25'),
+        status: 'programada'
+      },
+      {
+        numero_parcela: 5,
+        valor_parcela: 450.00,
+        data_vencimento: new Date('2025-02-25'),
+        status: 'programada'
+      },
+      {
+        numero_parcela: 6,
+        valor_parcela: 450.00,
+        data_vencimento: new Date('2025-03-25'),
+        status: 'programada'
+      }
+    ]
+  },
+
+  // Tênis Nike - Cartão Nubank
+  {
+    id: 'compra_3',
+    descricao: 'Tênis Nike Air Max 270',
+    valor_total: 600.00,
+    numero_parcelas: 4,
+    categoria: 'Vestuário',
+    data_compra: new Date('2024-10-05'),
+    cartao_id: 'nubank_1',
+    loja: 'Netshoes',
+    tipo_compra: 'online',
+    parcelas: [
+      {
+        numero_parcela: 1,
+        valor_parcela: 150.00,
+        data_vencimento: new Date('2024-11-10'),
+        status: 'vencida',
+        dias_em_atraso: 2,
+        valor_com_juros: 156.00,
+        valor_multa: 3.00
+      },
+      {
+        numero_parcela: 2,
+        valor_parcela: 150.00,
+        data_vencimento: new Date('2024-12-10'),
+        status: 'programada'
+      },
+      {
+        numero_parcela: 3,
+        valor_parcela: 150.00,
+        data_vencimento: new Date('2025-01-10'),
+        status: 'programada'
+      },
+      {
+        numero_parcela: 4,
+        valor_parcela: 150.00,
+        data_vencimento: new Date('2025-02-10'),
+        status: 'programada'
+      }
+    ]
+  },
+
+  // Smart TV Samsung - Cartão Santander
+  {
+    id: 'compra_4',
+    descricao: 'Smart TV Samsung 55" 4K',
+    valor_total: 1800.00,
+    numero_parcelas: 10,
+    categoria: 'Eletrônicos',
+    data_compra: new Date('2024-08-10'),
+    cartao_id: 'santander_1',
+    loja: 'Magazine Luiza',
+    tipo_compra: 'online',
+    parcelas: [
+      {
+        numero_parcela: 1,
+        valor_parcela: 180.00,
+        data_vencimento: new Date('2024-09-05'),
+        status: 'paga',
+        paid_at: new Date('2024-09-03')
+      },
+      {
+        numero_parcela: 2,
+        valor_parcela: 180.00,
+        data_vencimento: new Date('2024-10-05'),
+        status: 'paga',
+        paid_at: new Date('2024-10-04')
+      },
+      {
+        numero_parcela: 3,
+        valor_parcela: 180.00,
+        data_vencimento: new Date('2024-11-05'),
+        status: 'paga',
+        paid_at: new Date('2024-11-03')
+      },
+      {
+        numero_parcela: 4,
+        valor_parcela: 180.00,
+        data_vencimento: new Date('2024-12-05'),
+        status: 'programada'
+      },
+      {
+        numero_parcela: 5,
+        valor_parcela: 180.00,
+        data_vencimento: new Date('2025-01-05'),
+        status: 'programada'
+      },
+      {
+        numero_parcela: 6,
+        valor_parcela: 180.00,
+        data_vencimento: new Date('2025-02-05'),
+        status: 'programada'
+      },
+      {
+        numero_parcela: 7,
+        valor_parcela: 180.00,
+        data_vencimento: new Date('2025-03-05'),
+        status: 'programada'
+      },
+      {
+        numero_parcela: 8,
+        valor_parcela: 180.00,
+        data_vencimento: new Date('2025-04-05'),
+        status: 'programada'
+      },
+      {
+        numero_parcela: 9,
+        valor_parcela: 180.00,
+        data_vencimento: new Date('2025-05-05'),
+        status: 'programada'
+      },
+      {
+        numero_parcela: 10,
+        valor_parcela: 180.00,
+        data_vencimento: new Date('2025-06-05'),
+        status: 'programada'
+      }
+    ]
+  },
+
+  // Sofá 3 lugares - Cartão Itaú
+  {
+    id: 'compra_5',
+    descricao: 'Sofá 3 Lugares Retrátil',
+    valor_total: 1200.00,
+    numero_parcelas: 8,
+    categoria: 'Casa',
+    data_compra: new Date('2024-07-15'),
+    cartao_id: 'itau_visa_1',
+    loja: 'Casas Bahia',
+    tipo_compra: 'presencial',
+    parcelas: [
+      {
+        numero_parcela: 1,
+        valor_parcela: 150.00,
+        data_vencimento: new Date('2024-08-25'),
+        status: 'paga',
+        paid_at: new Date('2024-08-23')
+      },
+      {
+        numero_parcela: 2,
+        valor_parcela: 150.00,
+        data_vencimento: new Date('2024-09-25'),
+        status: 'paga',
+        paid_at: new Date('2024-09-24')
+      },
+      {
+        numero_parcela: 3,
+        valor_parcela: 150.00,
+        data_vencimento: new Date('2024-10-25'),
+        status: 'paga',
+        paid_at: new Date('2024-10-22')
+      },
+      {
+        numero_parcela: 4,
+        valor_parcela: 150.00,
+        data_vencimento: new Date('2024-11-25'),
+        status: 'pendente'
+      },
+      {
+        numero_parcela: 5,
+        valor_parcela: 150.00,
+        data_vencimento: new Date('2024-12-25'),
+        status: 'programada'
+      },
+      {
+        numero_parcela: 6,
+        valor_parcela: 150.00,
+        data_vencimento: new Date('2025-01-25'),
+        status: 'programada'
+      },
+      {
+        numero_parcela: 7,
+        valor_parcela: 150.00,
+        data_vencimento: new Date('2025-02-25'),
+        status: 'programada'
+      },
+      {
+        numero_parcela: 8,
+        valor_parcela: 150.00,
+        data_vencimento: new Date('2025-03-25'),
+        status: 'programada'
+      }
+    ]
+  }
 ];
