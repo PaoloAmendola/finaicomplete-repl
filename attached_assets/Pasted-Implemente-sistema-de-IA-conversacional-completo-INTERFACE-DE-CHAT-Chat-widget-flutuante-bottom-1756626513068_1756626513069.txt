@@ -1,0 +1,78 @@
+Implemente sistema de IA conversacional completo:
+
+INTERFACE DE CHAT:
+
+Chat widget flutuante (bottom-right)
+Modal fullscreen para conversas longas
+Histórico persistente
+Typing indicators realistas
+Message status (enviado/lido)
+IA MOCKADA INTELIGENTE:
+Sistema de respostas contextual baseado em dados:
+
+const aiResponses = {
+  // Consultas básicas
+  'saldo': () => `Seu saldo atual é R$ ${currentBalance}. Você tem R$ ${pendingBills} em contas pendentes.`,
+  
+  // Análises contextuais  
+  'gastos alimentação': () => `Você gastou R$ ${foodExpenses} com alimentação este mês. Isso é ${foodTrend}% ${foodTrend > 0 ? 'mais' : 'menos'} que mês passado.`,
+  
+  // Simulações
+  'posso gastar': (amount) => analyzeSpendingCapacity(amount),
+  
+  // Insights avançados
+  'como estou': () => generateMonthlyInsight(),
+  
+  // Comandos de ação
+  'adicionar': (text) => parseTransactionFromText(text)
+};
+CAPACIDADES INTELIGENTES:
+
+CONSULTAS CONTEXTUAIS:
+“Como está meu mês?” → Análise completa
+“Estou gastando muito?” → Comparação histórica
+“Quanto posso gastar hoje?” → Cálculo disponível
+“Vou atingir minha meta de viagem?” → Análise de meta específica
+ANÁLISE PREDITIVA:
+“Vou conseguir economizar R$ 500?” → Simulação baseada em padrões
+“Quando vou atingir minha meta?” → Projeção com dados reais
+“Se cortar delivery, quanto economizo?” → Simulação “E se”
+“Como vai estar meu saldo em dezembro?” → Projeção 12 meses
+ENTRADA DE DADOS:
+“Adicionar gasto de 45 reais com almoço”
+“Marcar conta de luz como paga”
+“Criar meta de viagem de 8000 reais para dezembro”
+“Simular corte de 200 reais em alimentação”
+PLANEJAMENTO AVANÇADO:
+“Como posso economizar R$ 300 por mês?”
+“Qual o melhor mês para comprar um carro?”
+“Se eu ganhar 1000 a mais, como fica minhas metas?”
+“Que assinaturas posso cancelar sem impacto?”
+PROCESSAMENTO DE VOZ:
+
+Modal com animação de microfone
+Simulação de speech-to-text
+Parsing inteligente:
+“Gastei quarenta e cinco reais no mercado”
+→ valor: 45, descrição: “mercado”, categoria: “Alimentação”
+Confirmação visual antes de salvar
+OCR SIMULADO:
+
+Interface camera clean
+Upload de imagem
+Loading com steps:
+“Analisando recibo…”
+“Extraindo dados…”
+“Categorizando…”
+Resultado estruturado:
+Valor, data, estabelecimento
+Categoria sugerida
+Confidence score
+APRENDIZADO SIMULADO:
+
+IA “aprende” preferências do usuário
+Melhora sugestões de categoria
+Adapta tom de resposta
+Personaliza insights
+Configure IA conversacional rica e contextual.
+

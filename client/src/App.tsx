@@ -15,6 +15,7 @@ import FixedCosts from "@/pages/fixed-costs";
 import BottomNavigation from "@/components/layout/bottom-navigation";
 import Header from "@/components/layout/header";
 import FloatingActionButton from "@/components/layout/floating-action-button";
+import AIChat from "@/components/ai-chat/ai-chat";
 
 function Router() {
   return (
@@ -43,6 +44,7 @@ function App() {
           </main>
           <BottomNavigation />
           <FloatingActionButton />
+          <AIChat />
           <Toaster />
         </div>
       </TooltipProvider>
