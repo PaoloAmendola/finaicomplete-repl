@@ -10,6 +10,7 @@ import {
   insertRecurringExpenseSchema
 } from "@shared/schema";
 import { z } from "zod";
+import { financialAI } from "./openai";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   
@@ -447,6 +448,152 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json(categoryData);
     } catch (error) {
       res.status(500).json({ error: "Failed to fetch expense category data" });
+    }
+  });
+
+  // AI Chat routes
+  app.post("/api/ai/chat", async (req, res) => {
+    try {
+      const { message } = req.body;
+      
+      if (!message || typeof message !== 'string') {
+        return res.status(400).json({ error: "Message is required" });
+      }
+
+      // Gather current financial data
+      const transactions = await storage.getTransactions();
+      const accounts = await storage.getAccounts();
+      const bills = await storage.getBills();
+      const goals = await storage.getFinancialGoals();
+      const creditCards = await storage.getCreditCards();
+
+      const currentBalance = accounts.reduce((sum, account) => sum + parseFloat(account.balance), 0);
+      const currentMonth = new Date().getMonth();
+      const currentYear = new Date().getFullYear();
+      
+      const monthlyTransactions = transactions.filter(t => {
+        const transactionDate = new Date(t.date);
+        return transactionDate.getMonth() === currentMonth && transactionDate.getFullYear() === currentYear;
+      });
+      
+      const monthlyIncome = monthlyTransactions
+        .filter(t => t.type === 'income')
+        .reduce((sum, t) => sum + parseFloat(t.amount), 0);
+        
+      const monthlyExpenses = monthlyTransactions
+        .filter(t => t.type === 'expense')
+        .reduce((sum, t) => sum + Math.abs(parseFloat(t.amount)), 0);
+
+      const financialData = {
+        currentBalance,
+        monthlyIncome,
+        monthlyExpenses,
+        transactions: monthlyTransactions,
+        bills,
+        goals,
+        creditCards
+      };
+
+      const aiResponse = await financialAI.analyzeFinances({
+        userMessage: message,
+        financialData
+      });
+
+      res.json(aiResponse);
+    } catch (error) {
+      console.error('Erro no chat AI:', error);
+      res.status(500).json({ 
+        error: "Erro interno no processamento",
+        message: "Desculpe, estou enfrentando dificuldades técnicas. Tente novamente em alguns instantes.",
+        suggestions: ["Como está meu mês?", "Quanto posso gastar hoje?", "Ver minhas metas"],
+        confidence: 0
+      });
+    }
+  });
+
+  app.post("/api/ai/spending-capacity", async (req, res) => {
+    try {
+      const { amount } = req.body;
+      
+      if (!amount || typeof amount !== 'number') {
+        return res.status(400).json({ error: "Amount is required" });
+      }
+
+      const accounts = await storage.getAccounts();
+      const transactions = await storage.getTransactions();
+      
+      const currentBalance = accounts.reduce((sum, account) => sum + parseFloat(account.balance), 0);
+      const currentMonth = new Date().getMonth();
+      const currentYear = new Date().getFullYear();
+      
+      const monthlyTransactions = transactions.filter(t => {
+        const transactionDate = new Date(t.date);
+        return transactionDate.getMonth() === currentMonth && transactionDate.getFullYear() === currentYear;
+      });
+      
+      const monthlyIncome = monthlyTransactions
+        .filter(t => t.type === 'income')
+        .reduce((sum, t) => sum + parseFloat(t.amount), 0);
+        
+      const monthlyExpenses = monthlyTransactions
+        .filter(t => t.type === 'expense')
+        .reduce((sum, t) => sum + Math.abs(parseFloat(t.amount)), 0);
+
+      const financialData = {
+        currentBalance,
+        monthlyIncome,
+        monthlyExpenses
+      };
+
+      const aiResponse = await financialAI.analyzeSpendingCapacity(amount, financialData);
+      res.json(aiResponse);
+    } catch (error) {
+      console.error('Erro na análise de capacidade de gasto:', error);
+      res.status(500).json({ 
+        error: "Erro interno no processamento",
+        message: "Não consegui analisar sua capacidade de gasto no momento.",
+        confidence: 0
+      });
+    }
+  });
+
+  app.get("/api/ai/monthly-insight", async (req, res) => {
+    try {
+      const accounts = await storage.getAccounts();
+      const transactions = await storage.getTransactions();
+      
+      const currentBalance = accounts.reduce((sum, account) => sum + parseFloat(account.balance), 0);
+      const currentMonth = new Date().getMonth();
+      const currentYear = new Date().getFullYear();
+      
+      const monthlyTransactions = transactions.filter(t => {
+        const transactionDate = new Date(t.date);
+        return transactionDate.getMonth() === currentMonth && transactionDate.getFullYear() === currentYear;
+      });
+      
+      const monthlyIncome = monthlyTransactions
+        .filter(t => t.type === 'income')
+        .reduce((sum, t) => sum + parseFloat(t.amount), 0);
+        
+      const monthlyExpenses = monthlyTransactions
+        .filter(t => t.type === 'expense')
+        .reduce((sum, t) => sum + Math.abs(parseFloat(t.amount)), 0);
+
+      const financialData = {
+        currentBalance,
+        monthlyIncome,
+        monthlyExpenses
+      };
+
+      const aiResponse = await financialAI.generateMonthlyInsight(financialData);
+      res.json(aiResponse);
+    } catch (error) {
+      console.error('Erro na geração de insights:', error);
+      res.status(500).json({ 
+        error: "Erro interno no processamento",
+        message: "Não consegui gerar insights no momento.",
+        confidence: 0
+      });
     }
   });
 

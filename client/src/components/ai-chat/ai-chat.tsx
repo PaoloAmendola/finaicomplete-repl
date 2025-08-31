@@ -43,7 +43,7 @@ interface AIResponse {
   insights?: string[];
 }
 
-// IA Engine Mockada
+// IA Engine Real
 class AIEngine {
   private userPreferences = {
     tone: 'friendly', // casual, professional, friendly
@@ -217,120 +217,72 @@ class AIEngine {
     return null;
   }
 
-  // Processamento principal de mensagens
-  processMessage(message: string): AIResponse {
-    const lowerMessage = message.toLowerCase();
-
-    // Comandos de ação
-    const actionCommand = this.parseActionCommand(message);
-    if (actionCommand) {
-      return {
-        message: actionCommand.message,
-        actions: actionCommand.confirmAction ? [
-          { label: 'Confirmar', action: actionCommand.action, params: actionCommand.params },
-          { label: 'Cancelar', action: 'cancel', params: {} }
-        ] : []
-      };
-    }
-
-    // Consultas básicas
-    if (lowerMessage.includes('saldo')) {
-      return {
-        message: `Seu saldo atual é R$ ${this.financialData.currentBalance.toLocaleString('pt-BR')}. Você tem R$ ${this.financialData.pendingBills.toLocaleString('pt-BR')} em contas pendentes.`,
-        suggestions: ['Ver extrato completo', 'Analisar gastos do mês', 'Verificar metas']
-      };
-    }
-
-    // Análise de gastos por categoria
-    if (lowerMessage.includes('gastos') && lowerMessage.includes('alimentação')) {
-      const analysis = this.analyzeSpending('Alimentação');
-      return {
-        message: `Você gastou R$ ${analysis.total.toFixed(2)} com alimentação este mês. Isso é ${Math.abs(analysis.trend).toFixed(1)}% ${analysis.trend > 0 ? 'mais' : 'menos'} que o mês passado.`,
-        insights: [
-          `Média diária: R$ ${analysis.average.toFixed(2)}`,
-          `Tendência: ${analysis.comparison === 'high' ? 'Acima do normal' : 'Normal'}`
-        ],
-        suggestions: analysis.comparison === 'high' ? [
-          'Considere cozinhar mais em casa',
-          'Analise gastos com delivery'
-        ] : ['Parabéns pelo controle!']
-      };
-    }
-
-    // Capacidade de gasto
-    if (lowerMessage.includes('posso gastar')) {
-      const valueMatch = message.match(/(\d+(?:[,\.]\d{2})?)/);
-      if (valueMatch) {
-        const amount = parseFloat(valueMatch[1].replace(',', '.'));
-        const analysis = this.analyzeSpendingCapacity(amount);
+  // Processamento principal de mensagens usando IA real
+  async processMessage(message: string): Promise<AIResponse> {
+    try {
+      // Comandos de ação locais (processamento rápido)
+      const actionCommand = this.parseActionCommand(message);
+      if (actionCommand) {
         return {
-          message: analysis.message,
-          suggestions: analysis.suggestions
+          message: actionCommand.message,
+          actions: actionCommand.confirmAction ? [
+            { label: 'Confirmar', action: actionCommand.action, params: actionCommand.params },
+            { label: 'Cancelar', action: 'cancel', params: {} }
+          ] : []
         };
       }
-      return {
-        message: "Qual valor você quer gastar? Me fale o valor que eu analiso se cabe no seu orçamento.",
-        suggestions: ['R$ 50', 'R$ 100', 'R$ 200']
-      };
-    }
 
-    // Como estou no mês
-    if (lowerMessage.includes('como está') || lowerMessage.includes('como estou')) {
-      const insight = this.generateMonthlyInsight();
-      return {
-        message: insight.message,
-        insights: insight.insights,
-        suggestions: insight.suggestions
-      };
-    }
+      // Análise de capacidade de gasto (local para velocidade)
+      const lowerMessage = message.toLowerCase();
+      if (lowerMessage.includes('posso gastar')) {
+        const valueMatch = message.match(/(\d+(?:[,\.]\d{2})?)/);
+        if (valueMatch) {
+          const amount = parseFloat(valueMatch[1].replace(',', '.'));
+          const response = await fetch('/api/ai/spending-capacity', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ amount })
+          });
+          return await response.json();
+        }
+        return {
+          message: "Qual valor você quer gastar? Me fale o valor que eu analiso se cabe no seu orçamento.",
+          suggestions: ['R$ 50', 'R$ 100', 'R$ 200']
+        };
+      }
 
-    // Análise de metas
-    if (lowerMessage.includes('meta')) {
-      const goalName = lowerMessage.includes('viagem') ? 'viagem' :
-                      lowerMessage.includes('casa') ? 'casa' : undefined;
-      const analysis = this.analyzeGoalProgress(goalName);
-      return {
-        message: analysis.message,
-        insights: analysis.insights,
-        suggestions: analysis.suggestions
-      };
-    }
+      // Para outras consultas, usar IA real
+      const response = await fetch('/api/ai/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message })
+      });
 
-    // Simulações "E se"
-    if (lowerMessage.includes('se cortar') || lowerMessage.includes('se economizar')) {
+      if (!response.ok) {
+        throw new Error('Erro na API');
+      }
+
+      return await response.json();
+    } catch (error) {
+      console.error('Erro no processamento da mensagem:', error);
+      
+      // Fallback para consultas básicas
+      if (message.toLowerCase().includes('saldo')) {
+        return {
+          message: `Seu saldo atual é R$ ${this.financialData.currentBalance.toLocaleString('pt-BR')}. Você tem R$ ${this.financialData.pendingBills.toLocaleString('pt-BR')} em contas pendentes.`,
+          suggestions: ['Ver extrato completo', 'Analisar gastos do mês', 'Verificar metas']
+        };
+      }
+
       return {
-        message: "Posso simular o impacto de cortar gastos! Com que categoria você quer economizar?",
-        suggestions: ['Alimentação', 'Transporte', 'Entretenimento', 'Assinaturas'],
-        actions: [
-          { label: 'Simular corte 20%', action: 'simulate_cut', params: { percentage: 20 } },
-          { label: 'Simular corte R$ 200', action: 'simulate_cut', params: { amount: 200 } }
+        message: "Desculpe, estou enfrentando dificuldades técnicas. Tente novamente em alguns instantes.",
+        suggestions: [
+          'Como está meu mês?',
+          'Quanto posso gastar hoje?',
+          'Como vão minhas metas?'
         ]
       };
     }
-
-    // Projeções
-    if (lowerMessage.includes('dezembro') || lowerMessage.includes('futuro')) {
-      return {
-        message: "Baseado nos seus gastos atuais, em dezembro você deve ter R$ 12.450 em conta. Considerando que dezembro tem gastos extras (13º, presentes), recomendo guardar mais R$ 300/mês.",
-        insights: [
-          'Receita projetada: R$ 6.000 (13º salário)',
-          'Gastos extras estimados: R$ 800',
-          'Saldo final projetado: R$ 12.450'
-        ],
-        suggestions: ['Ver projeção completa', 'Ajustar economia mensal']
-      };
-    }
-
-    // Resposta padrão inteligente
-    return {
-      message: "Não entendi completamente, mas posso ajudar com várias coisas! O que você gostaria de saber?",
-      suggestions: [
-        'Como está meu mês?',
-        'Quanto posso gastar hoje?',
-        'Como vão minhas metas?',
-        'Analisar gastos alimentação'
-      ]
-    };
   }
 }
 
@@ -393,7 +345,7 @@ export default function AIChat() {
         const insightMessage: Message = {
           id: (Date.now() + 1).toString(),
           type: 'ai',
-          content: '💡 **Insights adicionais:**\n\n' + response.insights.join('\n• '),
+          content: '💡 **Insights adicionais:**\n\n' + response.insights!.join('\n• '),
           timestamp: new Date(),
           status: 'read',
           metadata: { type: 'text' }
@@ -433,7 +385,7 @@ export default function AIChat() {
     }, 1000);
 
     // Processar resposta da IA
-    const response = aiEngine.processMessage(text);
+    const response = await aiEngine.processMessage(text);
     await simulateTyping(response);
   };
 
