@@ -1,0 +1,247 @@
+Implemente sistema de upload de extratos:
+
+INTERFACE DE UPLOAD:
+
+Drag & drop area elegante
+Support: PDF, JPG, PNG
+Preview da imagem/PDF
+Progress bar durante upload
+Feedback visual de sucesso/erro
+OCR PARA EXTRATOS:
+Modal de processamento:
+
+LOADING INTELIGENTE:
+“Analisando documento…”
+“Extraindo transações…”
+“Categorizando gastos…”
+Progress bar por etapa
+RESULTADO PREVIEW:
+Lista transações detectadas
+Cada linha: data, descrição, valor
+Confidence score por transação
+Problemas detectados (destacados)
+REVISÃO E CORREÇÃO:
+Transações editáveis
+Auto-categorização por descrição
+Matching com transações existentes
+Duplicatas detectadas (skip)
+MATCHING INTELIGENTE:
+
+Compara com transações existentes
+Detecta duplicatas por valor+data
+Sugere merge de similares
+Flagging de inconsistências
+IMPORT EM LOTE:
+
+Checkbox para selecionar quais importar
+“Importar todas” / “Importar selecionadas”
+Preview do impacto nos totais
+Confirmação antes de salvar
+TIPOS DE EXTRATO SUPORTADOS:
+
+Extrato bancário (múltiplas transações)
+Fatura cartão de crédito
+Extrato de conta corrente
+Comprovantes PIX/TED
+FALLBACK MANUAL:
+
+Se OCR falhar: opção entrada manual
+Template para entrada rápida
+Copy/paste de texto
+Configure import robusto e inteligente.
+
+### **Comando 9: Planejamento Financeiro Inteligente**
+Desenvolva aba completa de Planejamento Financeiro:
+
+NAVEGAÇÃO PLANEJAMENTO:
+
+Tab “Planejamento” no bottom navigation
+Sub-tabs: 🎯 Metas, 📈 Projeções, 🎲 Simulador
+SEÇÃO 1: METAS FINANCEIRAS
+
+OVERVIEW METAS:
+
+Resumo visual no topo:
+Metas ativas: 3
+Metas concluídas: 1
+Progresso médio: 64%
+Economia mensal necessária: R$ 890
+LISTA DE METAS:
+Cards detalhados para cada meta:
+
+📍 Viagem Europa - Dezembro 2024
+
+Valor alvo: R$ 8.000,00
+Valor atual: R$ 3.200,00 (40%)
+Progress ring visual (40% preenchido)
+Meses restantes: 8 meses
+Economia necessária: R$ 600/mês (vs R$ 400 atual)
+Status: 🟡 “Atrasado em R$ 1.600”
+Actions: Ajustar meta, Ver detalhes
+🏠 Entrada Casa Própria - Junho 2025
+
+Valor alvo: R$ 50.000,00
+Valor atual: R$ 12.000,00 (24%)
+Progress ring visual (24% preenchido)
+Economia necessária: R$ 2.111/mês
+Status: 🟢 “No ritmo certo”
+MODAL CRIAR META:
+
+Título da meta
+Valor alvo (R$ formatado)
+Data limite (date picker)
+Categoria meta (dropdown: Viagem, Casa, Carro, Reserva, etc.)
+Valor já poupado (opcional)
+Método de poupança (conta específica, categoria dedicada)
+CÁLCULOS AUTOMÁTICOS:
+
+function calcularMeta(valorAlvo, valorAtual, dataLimite) {
+  const mesesRestantes = calcularMesesRestantes(dataLimite);
+  const economiaNecessaria = (valorAlvo - valorAtual) / mesesRestantes;
+  const percentualAtual = (valorAtual / valorAlvo) * 100;
+  
+  return {
+    economiaMensal: economiaNecessaria,
+    progresso: percentualAtual,
+    status: percentualAtual >= (progressoEsperado) ? 'no_prazo' : 'atrasado'
+  };
+}
+SEÇÃO 2: PROJEÇÕES 12 MESES
+
+GRÁFICO PROJEÇÃO:
+
+Line chart próximos 12 meses
+3 linhas:
+Receitas projetadas (verde)
+Despesas projetadas (vermelho)
+Saldo líquido (azul)
+Baseado em:
+Média histórica receitas
+Custos fixos confirmados
+Parcelas de cartão futuras
+Despesas recorrentes
+TABELA MENSAL:
+Para cada mês futuro:
+
+FEV/2024:
+├─ Receitas: R$ 4.500 (salário + freelances)
+├─ Custos fixos: R$ 1.200 (aluguel + contas)
+├─ Parcelas cartão: R$ 523 (iPhone + notebook)
+├─ Gastos variáveis: R$ 800 (média histórica)
+├─ SALDO LÍQUIDO: R$ 1.977
+└─ ACUMULADO: R$ 4.824
+ALERTAS PREDITIVOS:
+
+“⚠️ Outubro vai ter saldo negativo (-R$ 340)”
+“💡 Dezembro: pico de gastos (fim de ano + 13º)”
+“🎯 Abril: mês ideal para compra grande”
+SEÇÃO 3: SIMULADOR “E SE”
+
+INTERFACE INTERATIVA:
+Sliders para ajustar variáveis:
+
+DESPESAS POR CATEGORIA:
+Alimentação: R$ 600 [slider 0-1200]
+Transporte: R$ 200 [slider 0-500]
+Lazer: R$ 300 [slider 0-600]
+Compras: R$ 250 [slider 0-500]
+RECEITAS:
+Salário: R$ 4.500 [slider 2000-8000]
+Renda extra: R$ 500 [slider 0-2000]
+ASSINATURAS:
+Toggles para cancelar:
+☑️ Netflix (R$ 40/mês)
+☑️ Spotify (R$ 17/mês)
+☐ Amazon Prime (R$ 15/mês)
+RESULTADO DA SIMULAÇÃO:
+Painel com impacto em tempo real:
+
+Economia mensal: +R$ 230
+Saldo em 6 meses: R$ 3.456 → R$ 4.836
+Impacto nas metas:
+Viagem Europa: 2 meses mais cedo
+Casa própria: R$ 1.380 a mais poupado
+CENÁRIOS PRÉ-DEFINIDOS:
+
+“Modo econômico”: Corta 20% gastos variáveis
+“Foco metas”: Maximiza poupança
+“Emergência”: Corta tudo não-essencial
+“Investidor”: Aloca % para investimentos
+COMPARAÇÃO VISUAL:
+Gráfico lado a lado:
+
+Cenário atual vs cenário simulado
+Impacto em cada meta
+Timeline de atingimento
+INSIGHTS DA IA:
+
+“Cortando delivery (R$ 140/mês), você atinge a meta de viagem 2 meses antes”
+“Aumentando renda em R$ 500, elimina risco de outubro negativo”
+“Cancelando 3 assinaturas, economiza R$ 924/ano”
+Configure planejamento financeiro completo e profissional.
+
+
+Desenvolva analytics completos com gráficos avançados:
+
+NAVEGAÇÃO ANALYTICS:
+
+Sub-tabs: Visão Geral, Tendências, Cartões, Metas
+Filtro período global
+Export de relatórios
+VISÃO GERAL:
+
+MÉTRICAS PRINCIPAIS:
+Cards com KPIs principais
+Variação % vs período anterior
+Trend indicators visuais
+Targets atingidos/perdidos
+FLUXO DE CAIXA:
+Line chart últimos 12 meses
+Receitas (linha verde) vs Despesas (linha vermelha)
+Área entre linhas (lucro/prejuízo)
+Markers para eventos importantes
+Zoom e pan habilitados
+DISTRIBUIÇÃO CATEGORIAS:
+Donut chart interativo
+Top 8 categorias
+Drill-down para subcategorias
+Comparação temporal
+TENDÊNCIAS AVANÇADAS:
+
+ANÁLISE TEMPORAL:
+Heatmap por mês/categoria
+Identificação de sazonalidade
+Padrões por dia da semana
+Previsão próximos meses
+COMPARAÇÕES:
+Mês atual vs anterior
+Trimestre vs trimestre
+Ano vs ano
+Benchmark pessoal
+ANÁLISE DE CARTÕES:
+
+Utilização por cartão (%)
+Evolução das faturas
+ROI de cashback/pontos
+Distribuição gastos por cartão
+METAS E ORÇAMENTO:
+
+Progress rings para cada meta
+Budget vs Real por categoria
+Forecast de atingimento
+Recomendações de ajuste
+INSIGHTS AUTOMÁTICOS:
+
+Cards com descobertas da IA:
+“Seus gastos com delivery aumentaram 40%”
+“Você economiza mais quando recebe no dia 5”
+“Categoria transporte: tendência de alta”
+Sugestões acionáveis
+RELATÓRIOS EXPORTÁVEIS:
+
+PDF profissional
+Excel com dados detalhados
+Compartilhamento via link
+Agendamento de relatórios
+Configure analytics de nível profissional.
+
