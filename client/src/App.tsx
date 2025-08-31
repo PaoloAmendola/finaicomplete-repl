@@ -1,0 +1,47 @@
+import { Switch, Route } from "wouter";
+import { queryClient } from "./lib/queryClient";
+import { QueryClientProvider } from "@tanstack/react-query";
+import { Toaster } from "@/components/ui/toaster";
+import { TooltipProvider } from "@/components/ui/tooltip";
+import NotFound from "@/pages/not-found";
+import Dashboard from "@/pages/dashboard";
+import Transactions from "@/pages/transactions";
+import Accounts from "@/pages/accounts";
+import Cards from "@/pages/cards";
+import Planning from "@/pages/planning";
+import BottomNavigation from "@/components/layout/bottom-navigation";
+import Header from "@/components/layout/header";
+import FloatingActionButton from "@/components/layout/floating-action-button";
+
+function Router() {
+  return (
+    <Switch>
+      <Route path="/" component={Dashboard} />
+      <Route path="/transactions" component={Transactions} />
+      <Route path="/accounts" component={Accounts} />
+      <Route path="/cards" component={Cards} />
+      <Route path="/planning" component={Planning} />
+      <Route component={NotFound} />
+    </Switch>
+  );
+}
+
+function App() {
+  return (
+    <QueryClientProvider client={queryClient}>
+      <TooltipProvider>
+        <div className="min-h-screen bg-background text-foreground">
+          <Header />
+          <main className="pb-20">
+            <Router />
+          </main>
+          <BottomNavigation />
+          <FloatingActionButton />
+          <Toaster />
+        </div>
+      </TooltipProvider>
+    </QueryClientProvider>
+  );
+}
+
+export default App;

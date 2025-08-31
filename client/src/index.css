@@ -1,0 +1,171 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --background: hsl(0, 0%, 0%);
+  --foreground: hsl(0, 0%, 100%);
+  --card: hsl(0, 0%, 10%);
+  --card-foreground: hsl(0, 0%, 100%);
+  --popover: hsl(0, 0%, 0%);
+  --popover-foreground: hsl(0, 0%, 100%);
+  --primary: hsl(142, 100%, 50%);
+  --primary-foreground: hsl(0, 0%, 0%);
+  --secondary: hsl(0, 0%, 16%);
+  --secondary-foreground: hsl(0, 0%, 100%);
+  --muted: hsl(0, 0%, 16%);
+  --muted-foreground: hsl(0, 0%, 53%);
+  --accent: hsl(0, 0%, 16%);
+  --accent-foreground: hsl(0, 0%, 100%);
+  --success: hsl(142, 100%, 50%);
+  --danger: hsl(0, 72%, 70%);
+  --warning: hsl(54, 100%, 62%);
+  --info: hsl(213, 73%, 65%);
+  --destructive: hsl(0, 72%, 70%);
+  --destructive-foreground: hsl(0, 0%, 100%);
+  --border: hsl(0, 0%, 16%);
+  --input: hsl(0, 0%, 16%);
+  --ring: hsl(142, 100%, 50%);
+  --chart-1: hsl(142, 100%, 50%);
+  --chart-2: hsl(0, 72%, 70%);
+  --chart-3: hsl(54, 100%, 62%);
+  --chart-4: hsl(213, 73%, 65%);
+  --chart-5: hsl(280, 100%, 70%);
+  --sidebar: hsl(0, 0%, 10%);
+  --sidebar-foreground: hsl(0, 0%, 100%);
+  --sidebar-primary: hsl(142, 100%, 50%);
+  --sidebar-primary-foreground: hsl(0, 0%, 0%);
+  --sidebar-accent: hsl(0, 0%, 16%);
+  --sidebar-accent-foreground: hsl(0, 0%, 100%);
+  --sidebar-border: hsl(0, 0%, 16%);
+  --sidebar-ring: hsl(142, 100%, 50%);
+  --font-sans: 'Inter', system-ui, sans-serif;
+  --font-serif: Georgia, serif;
+  --font-mono: Menlo, monospace;
+  --radius: 8px;
+}
+
+.dark {
+  --background: hsl(0, 0%, 0%);
+  --foreground: hsl(0, 0%, 100%);
+  --card: hsl(0, 0%, 10%);
+  --card-foreground: hsl(0, 0%, 100%);
+  --popover: hsl(0, 0%, 0%);
+  --popover-foreground: hsl(0, 0%, 100%);
+  --primary: hsl(142, 100%, 50%);
+  --primary-foreground: hsl(0, 0%, 0%);
+  --secondary: hsl(0, 0%, 16%);
+  --secondary-foreground: hsl(0, 0%, 100%);
+  --muted: hsl(0, 0%, 16%);
+  --muted-foreground: hsl(0, 0%, 53%);
+  --accent: hsl(0, 0%, 16%);
+  --accent-foreground: hsl(0, 0%, 100%);
+  --success: hsl(142, 100%, 50%);
+  --danger: hsl(0, 72%, 70%);
+  --warning: hsl(54, 100%, 62%);
+  --info: hsl(213, 73%, 65%);
+  --destructive: hsl(0, 72%, 70%);
+  --destructive-foreground: hsl(0, 0%, 100%);
+  --border: hsl(0, 0%, 16%);
+  --input: hsl(0, 0%, 16%);
+  --ring: hsl(142, 100%, 50%);
+  --chart-1: hsl(142, 100%, 50%);
+  --chart-2: hsl(0, 72%, 70%);
+  --chart-3: hsl(54, 100%, 62%);
+  --chart-4: hsl(213, 73%, 65%);
+  --chart-5: hsl(280, 100%, 70%);
+  --sidebar: hsl(0, 0%, 10%);
+  --sidebar-foreground: hsl(0, 0%, 100%);
+  --sidebar-primary: hsl(142, 100%, 50%);
+  --sidebar-primary-foreground: hsl(0, 0%, 0%);
+  --sidebar-accent: hsl(0, 0%, 16%);
+  --sidebar-accent-foreground: hsl(0, 0%, 100%);
+  --sidebar-border: hsl(0, 0%, 16%);
+  --sidebar-ring: hsl(142, 100%, 50%);
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply font-sans antialiased bg-background text-foreground;
+    font-family: 'Inter', system-ui, sans-serif;
+  }
+  
+  html {
+    @apply dark;
+  }
+}
+
+@layer components {
+  .balance-card {
+    background: linear-gradient(135deg, hsl(0, 0%, 10%) 0%, hsl(0, 0%, 16%) 100%);
+  }
+  
+  .category-pill {
+    @apply inline-flex items-center px-2 py-1 rounded-xl text-xs font-medium;
+  }
+  
+  .transaction-item {
+    @apply transition-all duration-200 ease-in-out;
+  }
+  
+  .transaction-item:hover {
+    @apply bg-secondary;
+  }
+  
+  .floating-action-button {
+    @apply fixed bottom-24 right-5 w-14 h-14 bg-primary rounded-full flex items-center justify-center shadow-lg transition-all duration-300 z-50;
+    box-shadow: 0 4px 12px hsl(142, 100%, 50%, 0.3);
+  }
+  
+  .floating-action-button:hover {
+    @apply scale-110;
+    box-shadow: 0 6px 20px hsl(142, 100%, 50%, 0.4);
+  }
+  
+  .tab-indicator {
+    @apply absolute bottom-0 left-0 h-0.5 bg-primary transition-all duration-300 ease-in-out;
+  }
+  
+  .loading-skeleton {
+    @apply animate-pulse bg-secondary;
+  }
+}
+
+@layer utilities {
+  .text-success {
+    color: hsl(142, 100%, 50%);
+  }
+  
+  .text-danger {
+    color: hsl(0, 72%, 70%);
+  }
+  
+  .text-warning {
+    color: hsl(54, 100%, 62%);
+  }
+  
+  .text-info {
+    color: hsl(213, 73%, 65%);
+  }
+  
+  .bg-success {
+    background-color: hsl(142, 100%, 50%);
+  }
+  
+  .bg-danger {
+    background-color: hsl(0, 72%, 70%);
+  }
+  
+  .bg-warning {
+    background-color: hsl(54, 100%, 62%);
+  }
+  
+  .bg-info {
+    background-color: hsl(213, 73%, 65%);
+  }
+}
