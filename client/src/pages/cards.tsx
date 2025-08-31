@@ -141,72 +141,133 @@ export default function Cards() {
 
   return (
     <div className="page-content space-y-6">
-      {/* Header com totais gerais */}
-      <div className="flex items-center justify-between">
+      {/* Header moderno com melhor hierarquia */}
+      <div className="flex items-center justify-between pb-6 border-b">
         <div>
-          <h1 className="text-2xl font-bold">Sistema de Cartões</h1>
-          <p className="text-sm text-muted-foreground">Gestão profissional de cartões e parcelamento</p>
+          <h1 className="text-2xl font-bold tracking-tight">Cartões de Crédito</h1>
+          <p className="text-sm text-muted-foreground mt-1">Controle inteligente de gastos e parcelamentos</p>
         </div>
-        <Button 
-          variant="ghost" 
-          size="icon"
-          onClick={() => setShowValues(!showValues)}
-          data-testid="toggle-values-visibility"
-        >
-          {showValues ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-        </Button>
+        <div className="flex items-center gap-3">
+          <div className="text-right hidden sm:block">
+            <p className="text-xs text-muted-foreground uppercase tracking-wide">Total Devedor</p>
+            <p className="text-lg font-bold text-danger">
+              {showValues ? `R$ ${totaisGerais.totalSaldoDevedor.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}` : "R$ ••••••"}
+            </p>
+          </div>
+          <Button 
+            variant="outline" 
+            size="sm"
+            onClick={() => setShowValues(!showValues)}
+            data-testid="toggle-values-visibility"
+          >
+            {showValues ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+            <span className="ml-2">{showValues ? 'Ocultar' : 'Mostrar'}</span>
+          </Button>
+        </div>
       </div>
 
-      {/* Dashboard Consolidado */}
-      <Card className="border-primary/20">
-        <CardHeader>
-          <CardTitle className="flex items-center space-x-2">
-            <CreditCard className="w-5 h-5" />
-            <span>Resumo Consolidado</span>
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="mobile-grid-2 mb-4">
-            <div className="bg-danger/10 p-4 rounded-lg border border-danger/20">
-              <p className="text-sm text-muted-foreground">Total Saldo Devedor</p>
-              <p className="text-2xl font-bold text-danger" data-testid="total-debt">
-                {showValues ? `R$ ${totaisGerais.totalSaldoDevedor.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}` : "R$ ••••••"}
-              </p>
-            </div>
-            <div className="bg-success/10 p-4 rounded-lg border border-success/20">
-              <p className="text-sm text-muted-foreground">Limite Disponível</p>
-              <p className="text-2xl font-bold text-success" data-testid="available-limit">
-                {showValues ? `R$ ${totaisGerais.totalLimiteDisponivel.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}` : "R$ ••••••"}
-              </p>
-            </div>
-          </div>
-          
-          <div className="mb-4">
-            <div className="flex justify-between items-center mb-2">
-              <span className="text-sm text-muted-foreground">Uso Total dos Limites</span>
-              <span className="text-sm font-medium">{totaisGerais.percentualUsado.toFixed(1)}%</span>
-            </div>
-            <Progress 
-              value={totaisGerais.percentualUsado} 
-              className={`h-2 ${
-                totaisGerais.percentualUsado >= 85 ? 'bg-danger/20' :
-                totaisGerais.percentualUsado >= 70 ? 'bg-warning/20' : 'bg-success/20'
-              }`}
-            />
-          </div>
-
-          {parcelasVencidas.length > 0 && (
-            <div className="bg-danger/10 border border-danger/20 rounded-lg p-3">
-              <div className="flex items-center space-x-2">
-                <AlertTriangle className="w-4 h-4 text-danger" />
-                <p className="text-sm text-danger font-medium">
-                  {parcelasVencidas.length} parcela(s) vencida(s) - Total: R$ {parcelasVencidas.reduce((acc, p) => acc + calcularValorTotalParcela(p), 0).toFixed(2)}
+      {/* Dashboard Consolidado - Design moderno */}
+      <div className="grid lg:grid-cols-3 gap-6">
+        <Card className="lg:col-span-2 border-primary/20 bg-gradient-to-br from-primary/5 to-primary/10">
+          <CardHeader className="pb-3">
+            <CardTitle className="flex items-center gap-2 text-lg">
+              <CreditCard className="w-5 h-5 text-primary" />
+              Resumo Financeiro
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="grid grid-cols-2 gap-6 mb-4">
+              <div>
+                <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide mb-1">Saldo Devedor</p>
+                <p className="text-2xl font-bold text-danger" data-testid="total-debt">
+                  {showValues ? `R$ ${totaisGerais.totalSaldoDevedor.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}` : "R$ ••••••"}
+                </p>
+                <p className="text-sm text-muted-foreground">Across {mockCartoes.length} cartões</p>
+              </div>
+              <div>
+                <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide mb-1">Limite Disponível</p>
+                <p className="text-2xl font-bold text-success" data-testid="available-limit">
+                  {showValues ? `R$ ${totaisGerais.totalLimiteDisponivel.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}` : "R$ ••••••"}
+                </p>
+                <p className="text-sm text-muted-foreground">
+                  Total: {showValues ? `R$ ${totaisGerais.totalLimiteTotal.toLocaleString('pt-BR')}` : "R$ ••••••"}
                 </p>
               </div>
             </div>
-          )}
-        </CardContent>
-      </Card>
+          
+            {/* Barra de uso de limite moderna */}
+            <div className="space-y-2">
+              <div className="flex justify-between text-sm">
+                <span>Uso total dos limites</span>
+                <span className={`font-medium ${
+                  totaisGerais.percentualUsado >= 85 ? 'text-danger' : 
+                  totaisGerais.percentualUsado >= 70 ? 'text-warning' : 'text-success'
+                }`}>
+                  {totaisGerais.percentualUsado.toFixed(1)}%
+                </span>
+              </div>
+              <Progress 
+                value={totaisGerais.percentualUsado} 
+                className="h-2"
+              />
+              <p className="text-xs text-muted-foreground">
+                {totaisGerais.percentualUsado >= 85 ? 'Uso crítico - considere reduzir gastos' :
+                 totaisGerais.percentualUsado >= 70 ? 'Uso alto - monitore de perto' :
+                 'Uso saudável dos limites'}
+              </p>
+            </div>
+
+            {parcelasVencidas.length > 0 && (
+              <div className="mt-4 bg-danger/10 border border-danger/20 rounded-lg p-3">
+                <div className="flex items-center space-x-2">
+                  <AlertTriangle className="w-4 h-4 text-danger" />
+                  <p className="text-sm text-danger font-medium">
+                    {parcelasVencidas.length} parcela(s) vencida(s) - Total: R$ {parcelasVencidas.reduce((acc, p) => acc + calcularValorTotalParcela(p), 0).toFixed(2)}
+                  </p>
+                </div>
+              </div>
+            )}
+          </CardContent>
+        </Card>
+
+        {/* Card lateral para estatísticas rápidas */}
+        <Card>
+          <CardHeader className="pb-3">
+            <CardTitle className="text-lg">Status Rápido</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="text-center">
+              <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide mb-1">Cartões Ativos</p>
+              <p className="text-3xl font-bold text-primary">{mockCartoes.length}</p>
+            </div>
+            
+            <div className="space-y-3">
+              <div className="flex items-center justify-between p-2 bg-success/10 rounded">
+                <span className="text-sm">Limite Total</span>
+                <span className="font-semibold text-success text-sm">
+                  {showValues ? `R$ ${totaisGerais.totalLimiteTotal.toLocaleString('pt-BR')}` : "R$ ••••••"}
+                </span>
+              </div>
+              
+              <div className="flex items-center justify-between p-2 bg-warning/10 rounded">
+                <span className="text-sm">Em Uso</span>
+                <span className="font-semibold text-warning text-sm">
+                  {totaisGerais.percentualUsado.toFixed(1)}%
+                </span>
+              </div>
+              
+              {parcelasVencidas.length > 0 && (
+                <div className="flex items-center justify-between p-2 bg-danger/10 rounded">
+                  <span className="text-sm">Vencidas</span>
+                  <span className="font-semibold text-danger text-sm">
+                    {parcelasVencidas.length}
+                  </span>
+                </div>
+              )}
+            </div>
+          </CardContent>
+        </Card>
+      </div>
 
       {/* Tabs principais */}
       <Tabs value={activeTab} onValueChange={setActiveTab}>

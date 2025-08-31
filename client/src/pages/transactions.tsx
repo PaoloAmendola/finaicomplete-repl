@@ -292,22 +292,36 @@ export default function Transactions() {
 
   return (
     <div className="flex flex-col mobile-height">
-      {/* Header Inteligente */}
+      {/* Header moderno e profissional */}
       <div className="p-4 bg-background border-b space-y-4 safe-top">
-        {/* Resumo do Período */}
+        {/* Título e estatísticas */}
         <div className="flex items-center justify-between">
           <div>
-            <h2 className="text-lg font-semibold" data-testid="transactions-title">Transações</h2>
-            <p className="text-sm text-muted-foreground" data-testid="transactions-summary">
-              {filteredAndSortedTransactions.length} transações • 
-              {groupBy === "date" ? " Agrupado por data" : " Agrupado por categoria"}
-            </p>
+            <h2 className="text-2xl font-bold tracking-tight" data-testid="transactions-title">Transações</h2>
+            <div className="flex items-center gap-3 mt-1">
+              <Badge variant="outline" className="text-sm font-medium">
+                {filteredAndSortedTransactions.length} movimentações
+              </Badge>
+              <span className="text-sm text-muted-foreground">
+                {groupBy === "date" ? "Organizadas por data" : "Organizadas por categoria"}
+              </span>
+            </div>
           </div>
-          <div className="flex items-center space-x-2">
+          <div className="flex items-center gap-3">
+            <Button 
+              variant="outline" 
+              size="sm"
+              onClick={() => setGroupBy(groupBy === "date" ? "category" : "date")}
+              data-testid="toggle-grouping"
+            >
+              <ArrowUpDown className="w-4 h-4" />
+              <span className="ml-2 hidden sm:inline">Organizar</span>
+            </Button>
             <Dialog open={showFilters} onOpenChange={setShowFilters}>
               <DialogTrigger asChild>
                 <Button variant="outline" size="sm" className="relative">
                   <Filter className="w-4 h-4" />
+                  <span className="ml-2 hidden sm:inline">Filtros</span>
                   {activeFiltersCount > 0 && (
                     <Badge variant="destructive" className="absolute -top-2 -right-2 w-5 h-5 text-xs p-0 flex items-center justify-center">
                       {activeFiltersCount}

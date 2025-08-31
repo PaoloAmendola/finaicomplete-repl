@@ -330,131 +330,173 @@ export default function FixedCosts() {
 
   return (
     <div className="page-content space-y-6">
-      {/* Header com Toggle de Valores */}
-      <div className="flex items-center justify-between">
+      {/* Header moderno com melhor hierarquia */}
+      <div className="flex items-center justify-between pb-6 border-b">
         <div>
-          <h1 className="text-2xl font-bold">Custos Fixos</h1>
-          <p className="text-sm text-muted-foreground">Gestão inteligente de recorrências</p>
+          <h1 className="text-2xl font-bold tracking-tight">Custos Fixos</h1>
+          <p className="text-sm text-muted-foreground mt-1">Gastos recorrentes e assinaturas</p>
         </div>
-        <Button 
-          variant="ghost" 
-          size="icon"
-          onClick={() => setShowValues(!showValues)}
-          data-testid="toggle-values-visibility"
-        >
-          {showValues ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-        </Button>
+        <div className="flex items-center gap-3">
+          <Badge variant="outline" className="text-sm font-medium px-3 py-1">
+            {showValues ? `R$ ${analysis.totalFixed.toFixed(2)}` : "R$ ••••••"}/mês
+          </Badge>
+          <Button 
+            variant="outline" 
+            size="sm"
+            onClick={() => setShowValues(!showValues)}
+            data-testid="toggle-values-visibility"
+          >
+            {showValues ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+            <span className="ml-2 hidden sm:inline">{showValues ? 'Ocultar' : 'Mostrar'}</span>
+          </Button>
+        </div>
       </div>
 
-      {/* Análise Inteligente */}
-      <Card className="border-primary/20">
-        <CardHeader>
-          <CardTitle className="flex items-center space-x-2">
-            <BarChart3 className="w-5 h-5" />
-            <span>Análise Inteligente</span>
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="grid grid-cols-2 gap-4 mb-4">
+      {/* Análise Inteligente - Design melhorado */}
+      <div className="grid lg:grid-cols-3 gap-6">
+        {/* Resumo Principal */}
+        <Card className="lg:col-span-2 border-primary/20 bg-gradient-to-br from-primary/5 to-primary/10">
+          <CardHeader className="pb-3">
+            <CardTitle className="flex items-center gap-2 text-lg">
+              <BarChart3 className="w-5 h-5 text-primary" />
+              Resumo Financeiro
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            {/* KPIs principais em linha */}
+            <div className="grid grid-cols-2 gap-6">
+              <div>
+                <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide mb-1">Total Mensal</p>
+                <p className="text-2xl font-bold text-foreground" data-testid="total-fixed-costs">
+                  {showValues ? `R$ ${analysis.totalFixed.toFixed(2)}` : "R$ ••••••"}
+                </p>
+                <p className="text-sm text-muted-foreground mt-1">
+                  Anual: {showValues ? `R$ ${analysis.annualCost.toLocaleString('pt-BR')}` : "R$ ••••••"}
+                </p>
+              </div>
+              
+              <div>
+                <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide mb-1">Renda Comprometida</p>
+                <p className={`text-2xl font-bold ${
+                  analysis.incomePercentage > 70 ? 'text-danger' : 
+                  analysis.incomePercentage > 50 ? 'text-warning' : 'text-success'
+                }`} data-testid="income-percentage">
+                  {analysis.incomePercentage.toFixed(1)}%
+                </p>
+                <div className="flex items-center gap-2 mt-1">
+                  <p className="text-sm text-muted-foreground">Média BR: {analysis.brazilianAverage}%</p>
+                  {analysis.incomePercentage < analysis.brazilianAverage ? (
+                    <CheckCircle2 className="w-4 h-4 text-success" />
+                  ) : (
+                    <AlertTriangle className="w-4 h-4 text-warning" />
+                  )}
+                </div>
+              </div>
+            </div>
+
+            {/* Barra de progresso melhorada */}
             <div className="space-y-2">
-              <p className="text-sm text-muted-foreground">Total Custos Fixos</p>
-              <p className="text-2xl font-bold text-primary" data-testid="total-fixed-costs">
-                {showValues ? `R$ ${analysis.totalFixed.toFixed(2)}` : "R$ ••••••"}
-              </p>
-              <p className="text-xs text-muted-foreground">
-                Anual: {showValues ? `R$ ${analysis.annualCost.toLocaleString('pt-BR')}` : "R$ ••••••"}
-              </p>
+              <div className="flex justify-between text-sm">
+                <span>Comprometimento da renda</span>
+                <span className={analysis.incomePercentage > 65 ? 'text-warning font-medium' : 'text-muted-foreground'}>
+                  {analysis.incomePercentage > 65 ? 'Acima do recomendado' : 'Dentro do ideal'}
+                </span>
+              </div>
+              <Progress 
+                value={analysis.incomePercentage} 
+                className="h-2" 
+                max={100}
+              />
+            </div>
+
+            {analysis.savings > 0 && (
+              <div className="flex items-center gap-2 p-3 bg-success/15 border border-success/30 rounded-lg">
+                <TrendingDown className="w-4 h-4 text-success" />
+                <p className="text-sm font-medium text-success">
+                  R$ {analysis.savings.toFixed(2)}/mês economizados com otimizações
+                </p>
+              </div>
+            )}
+          </CardContent>
+        </Card>
+
+        {/* Breakdown por categoria - Compacto */}
+        <Card>
+          <CardHeader className="pb-3">
+            <CardTitle className="text-lg">Por Categoria</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            <div className="flex items-center justify-between p-3 bg-danger/10 rounded-lg">
+              <div className="flex items-center gap-2">
+                <div className="w-3 h-3 bg-danger rounded-full"></div>
+                <span className="text-sm font-medium">Essenciais</span>
+              </div>
+              <span className="font-bold text-danger">
+                {showValues ? `R$ ${analysis.byCategory.essential.toFixed(2)}` : "R$ •••"}
+              </span>
             </div>
             
-            <div className="space-y-2">
-              <p className="text-sm text-muted-foreground">% da Renda Comprometida</p>
-              <p className={`text-2xl font-bold ${
-                analysis.incomePercentage > 70 ? 'text-danger' : 
-                analysis.incomePercentage > 50 ? 'text-warning' : 'text-success'
-              }`} data-testid="income-percentage">
-                {analysis.incomePercentage.toFixed(1)}%
-              </p>
-              <div className="flex items-center space-x-1">
-                <p className="text-xs text-muted-foreground">
-                  Média BR: {analysis.brazilianAverage}%
-                </p>
-                {analysis.incomePercentage < analysis.brazilianAverage ? (
-                  <CheckCircle2 className="w-3 h-3 text-success" />
-                ) : (
-                  <AlertTriangle className="w-3 h-3 text-warning" />
-                )}
+            <div className="flex items-center justify-between p-3 bg-warning/10 rounded-lg">
+              <div className="flex items-center gap-2">
+                <div className="w-3 h-3 bg-warning rounded-full"></div>
+                <span className="text-sm font-medium">Assinaturas</span>
               </div>
-            </div>
-          </div>
-
-          <Progress 
-            value={analysis.incomePercentage} 
-            className="mb-4" 
-            max={100}
-          />
-
-          <div className="grid grid-cols-3 gap-2 mb-4">
-            <div className="text-center p-2 bg-danger/10 rounded">
-              <p className="text-xs text-muted-foreground">Essenciais</p>
-              <p className="font-bold text-danger">
-                {showValues ? `R$ ${analysis.byCategory.essential.toFixed(2)}` : "R$ •••"}
-              </p>
-            </div>
-            <div className="text-center p-2 bg-warning/10 rounded">
-              <p className="text-xs text-muted-foreground">Assinaturas</p>
-              <p className="font-bold text-warning">
+              <span className="font-bold text-warning">
                 {showValues ? `R$ ${analysis.byCategory.subscription.toFixed(2)}` : "R$ •••"}
-              </p>
+              </span>
             </div>
-            <div className="text-center p-2 bg-info/10 rounded">
-              <p className="text-xs text-muted-foreground">Serviços</p>
-              <p className="font-bold text-info">
+            
+            <div className="flex items-center justify-between p-3 bg-info/10 rounded-lg">
+              <div className="flex items-center gap-2">
+                <div className="w-3 h-3 bg-info rounded-full"></div>
+                <span className="text-sm font-medium">Serviços</span>
+              </div>
+              <span className="font-bold text-info">
                 {showValues ? `R$ ${analysis.byCategory.service.toFixed(2)}` : "R$ •••"}
-              </p>
+              </span>
             </div>
-          </div>
+          </CardContent>
+        </Card>
+      </div>
 
-          {analysis.savings > 0 && (
-            <div className="flex items-center space-x-2 p-2 bg-success/10 rounded-lg">
-              <TrendingDown className="w-4 h-4 text-success" />
-              <p className="text-sm text-success">
-                Economia de R$ {analysis.savings.toFixed(2)}/mês com cancelamentos
-              </p>
-            </div>
-          )}
-        </CardContent>
-      </Card>
-
-      {/* Oportunidades de Economia */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center space-x-2">
-            <Lightbulb className="w-5 h-5" />
-            <span>Oportunidades de Economia</span>
+      {/* Oportunidades de Economia - Design compacto */}
+      <Card className="border-success/30 bg-gradient-to-br from-success/5 to-success/10">
+        <CardHeader className="pb-3">
+          <CardTitle className="flex items-center gap-2 text-lg">
+            <Lightbulb className="w-5 h-5 text-success" />
+            Oportunidades de Economia
           </CardTitle>
         </CardHeader>
-        <CardContent>
-          <div className="space-y-3">
-            {analysis.opportunities.map((opp, index) => (
-              <div key={index} className="flex items-center justify-between p-3 bg-muted rounded-lg">
-                <div>
-                  <p className="font-medium">{opp.name}</p>
-                  <p className="text-sm text-muted-foreground">{opp.action}</p>
+        <CardContent className="space-y-3">
+          {analysis.opportunities.map((opp, index) => (
+            <div key={index} className="flex items-center justify-between p-3 bg-background/50 border border-success/20 rounded-lg hover:bg-success/5 transition-colors">
+              <div className="flex-1">
+                <p className="font-medium text-sm">{opp.name}</p>
+                <p className="text-xs text-muted-foreground">{opp.action}</p>
+              </div>
+              <div className="text-right">
+                <p className="font-bold text-success text-lg">-R$ {opp.potential.toFixed(2)}</p>
+                <p className="text-xs text-muted-foreground">por mês</p>
+              </div>
+            </div>
+          ))}
+          
+          <div className="mt-4 p-4 bg-success/15 rounded-lg border border-success/30">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <div className="w-8 h-8 bg-success/20 rounded-full flex items-center justify-center">
+                  <TrendingDown className="w-4 h-4 text-success" />
                 </div>
-                <div className="text-right">
-                  <p className="font-bold text-success">-R$ {opp.potential.toFixed(2)}</p>
-                  <p className="text-xs text-muted-foreground">por mês</p>
+                <div>
+                  <p className="text-sm font-bold text-success">
+                    Potencial: R$ {analysis.opportunities.reduce((sum, opp) => sum + opp.potential, 0).toFixed(2)}/mês
+                  </p>
+                  <p className="text-xs text-muted-foreground">
+                    R$ {(analysis.opportunities.reduce((sum, opp) => sum + opp.potential, 0) * 12).toLocaleString('pt-BR')}/ano
+                  </p>
                 </div>
               </div>
-            ))}
-          </div>
-          <div className="mt-4 p-3 bg-success/10 rounded-lg border border-success/20">
-            <p className="text-sm text-success font-medium">
-              💡 Potencial total: R$ {analysis.opportunities.reduce((sum, opp) => sum + opp.potential, 0).toFixed(2)}/mês
-            </p>
-            <p className="text-xs text-muted-foreground">
-              = R$ {(analysis.opportunities.reduce((sum, opp) => sum + opp.potential, 0) * 12).toLocaleString('pt-BR')}/ano
-            </p>
+            </div>
           </div>
         </CardContent>
       </Card>
@@ -559,33 +601,46 @@ export default function FixedCosts() {
         )}
       </Card>
 
-      {/* Tabs de Categorização */}
+      {/* Tabs de Categorização - Design moderno */}
       <Tabs value={selectedCategory} onValueChange={setSelectedCategory}>
-        <TabsList className="grid w-full grid-cols-4">
-          <TabsTrigger value="all">Todos ({mockFixedCosts.length})</TabsTrigger>
-          <TabsTrigger value="essential">
-            🏠 Essenciais ({mockFixedCosts.filter(c => c.category === 'essential').length})
-          </TabsTrigger>
-          <TabsTrigger value="subscription">
-            📱 Assinaturas ({mockFixedCosts.filter(c => c.category === 'subscription').length})
-          </TabsTrigger>
-          <TabsTrigger value="service">
-            🔧 Serviços ({mockFixedCosts.filter(c => c.category === 'service').length})
-          </TabsTrigger>
-        </TabsList>
+        <div className="flex items-center justify-between mb-4">
+          <TabsList className="grid grid-cols-4 w-auto bg-muted/50">
+            <TabsTrigger value="all" className="text-xs font-medium px-3">
+              Todos ({mockFixedCosts.length})
+            </TabsTrigger>
+            <TabsTrigger value="essential" className="text-xs font-medium px-3">
+              🏠 Essenciais ({mockFixedCosts.filter(c => c.category === 'essential').length})
+            </TabsTrigger>
+            <TabsTrigger value="subscription" className="text-xs font-medium px-3">
+              📱 Assinaturas ({mockFixedCosts.filter(c => c.category === 'subscription').length})
+            </TabsTrigger>
+            <TabsTrigger value="service" className="text-xs font-medium px-3">
+              🔧 Serviços ({mockFixedCosts.filter(c => c.category === 'service').length})
+            </TabsTrigger>
+          </TabsList>
+          
+          <div className="text-sm text-muted-foreground">
+            {filteredCosts.length} item{filteredCosts.length !== 1 ? 's' : ''}
+          </div>
+        </div>
 
         <TabsContent value={selectedCategory} className="space-y-4">
           {selectedCategory === 'essential' && (
-            <div className="bg-danger/5 border border-danger/20 rounded-lg p-4 mb-4">
-              <h3 className="font-bold text-danger mb-2">🏠 CUSTOS ESSENCIAIS</h3>
+            <div className="bg-danger/5 border border-danger/20 rounded-lg p-3 mb-4">
+              <div className="flex items-center gap-2 mb-2">
+                <div className="w-6 h-6 bg-danger/20 rounded-full flex items-center justify-center">
+                  <AlertTriangle className="w-4 h-4 text-danger" />
+                </div>
+                <h3 className="font-bold text-danger text-sm">CUSTOS ESSENCIAIS</h3>
+              </div>
               <p className="text-sm text-muted-foreground mb-2">
-                {((analysis.byCategory.essential / monthlyIncome) * 100).toFixed(1)}% da sua renda está comprometida
+                {((analysis.byCategory.essential / monthlyIncome) * 100).toFixed(1)}% da sua renda comprometida
               </p>
-              <p className="text-xs text-danger">⚠️ Estes custos não podem ser cortados</p>
+              <p className="text-xs text-danger font-medium">Estes custos não podem ser cortados</p>
             </div>
           )}
 
-          <div className="space-y-4">
+          <div className="space-y-3">
             {filteredCosts.map((cost) => {
               const Icon = getIcon(cost.icon);
               const daysUntil = getDaysUntilNextCharge(cost.nextCharge);
@@ -593,77 +648,78 @@ export default function FixedCosts() {
               return (
                 <Card 
                   key={cost.id} 
-                  className={`${
-                    cost.category === 'essential' ? 'border-danger/30' :
-                    cost.category === 'subscription' ? 'border-warning/30' : 'border-info/30'
+                  className={`transition-all hover:shadow-md border-l-4 ${
+                    cost.category === 'essential' ? 'border-l-danger/60 hover:border-l-danger bg-danger/[0.02]' :
+                    cost.category === 'subscription' ? 'border-l-warning/60 hover:border-l-warning bg-warning/[0.02]' : 
+                    'border-l-info/60 hover:border-l-info bg-info/[0.02]'
                   } ${cost.status === 'paused' ? 'opacity-60' : ''}`}
                   data-testid={`fixed-cost-${cost.id}`}
                 >
-                  <CardContent className="p-4">
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center space-x-3 flex-1">
-                        <div className={`w-12 h-12 rounded-full flex items-center justify-center ${
-                          cost.category === 'essential' ? 'bg-danger/20' :
-                          cost.category === 'subscription' ? 'bg-warning/20' : 'bg-info/20'
-                        }`}>
-                          <Icon className={`w-6 h-6 ${
-                            cost.category === 'essential' ? 'text-danger' :
-                            cost.category === 'subscription' ? 'text-warning' : 'text-info'
-                          }`} />
+                  <CardContent className="p-3">
+                    <div className="flex items-center gap-3">
+                      {/* Icon compacto */}
+                      <div className={`w-10 h-10 rounded-lg flex items-center justify-center ${
+                        cost.category === 'essential' ? 'bg-danger/15' :
+                        cost.category === 'subscription' ? 'bg-warning/15' : 'bg-info/15'
+                      }`}>
+                        <Icon className={`w-5 h-5 ${
+                          cost.category === 'essential' ? 'text-danger' :
+                          cost.category === 'subscription' ? 'text-warning' : 'text-info'
+                        }`} />
+                      </div>
+                      
+                      {/* Conteúdo principal */}
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-center gap-2 mb-1">
+                          <h3 className="font-semibold text-sm truncate">{cost.name}</h3>
+                          <Badge 
+                            variant={cost.status === 'active' ? 'default' : cost.status === 'paused' ? 'secondary' : 'destructive'}
+                            className="text-xs px-1.5 py-0.5"
+                          >
+                            {cost.status === 'active' ? 'Ativo' : cost.status === 'paused' ? 'Pausado' : 'Cancelado'}
+                          </Badge>
                         </div>
                         
-                        <div className="flex-1">
-                          <div className="flex items-center space-x-2 mb-1">
-                            <p className="font-semibold">{cost.name}</p>
-                            <Badge variant={
-                              cost.status === 'active' ? 'default' :
-                              cost.status === 'paused' ? 'secondary' : 'destructive'
-                            }>
-                              {cost.status === 'active' ? 'Ativo' :
-                               cost.status === 'paused' ? 'Pausado' : 'Cancelado'}
-                            </Badge>
-                          </div>
+                        <div className="flex items-center justify-between mb-1">
+                          <span className="text-lg font-bold">
+                            {showValues ? `R$ ${cost.amount.toFixed(2)}` : "R$ ••••"}
+                            <span className="text-xs text-muted-foreground font-medium ml-1">/mês</span>
+                          </span>
+                          <span className="text-xs text-muted-foreground">
+                            Ano: {showValues ? `R$ ${(cost.amount * 12).toLocaleString('pt-BR')}` : "R$ ••••••"}
+                          </span>
+                        </div>
+                        
+                        {/* Linha compacta de informações */}
+                        <div className="flex items-center gap-4 text-xs text-muted-foreground">
+                          {cost.status === 'active' && (
+                            <span className="flex items-center gap-1">
+                              <Clock className="w-3 h-3" />
+                              {daysUntil === 0 ? 'Hoje' : daysUntil === 1 ? 'Amanhã' : `${daysUntil}d`}
+                            </span>
+                          )}
                           
-                          <div className="space-y-1">
-                            <div className="flex items-center justify-between">
-                              <p className="text-lg font-bold">
-                                {showValues ? `R$ ${cost.amount.toFixed(2)}` : "R$ ••••"}
-                                <span className="text-sm text-muted-foreground font-normal">/mês</span>
-                              </p>
-                              <p className="text-sm text-muted-foreground">
-                                Anual: {showValues ? `R$ ${(cost.amount * 12).toLocaleString('pt-BR')}` : "R$ ••••••"}
-                              </p>
-                            </div>
-                            
-                            {cost.status === 'active' && (
-                              <div className="flex items-center space-x-1">
-                                <Clock className="w-3 h-3 text-muted-foreground" />
-                                <p className="text-xs text-muted-foreground">
-                                  Próxima cobrança: {daysUntil === 0 ? 'Hoje' : 
-                                    daysUntil === 1 ? 'Amanhã' : `${daysUntil} dias`}
-                                </p>
-                              </div>
-                            )}
-                            
-                            {cost.usage && (
-                              <p className="text-xs text-muted-foreground">{cost.usage}</p>
-                            )}
-                            
-                            {cost.marketComparison && (
-                              <div className="text-xs text-warning">
-                                ⚠️ Acima da média: R$ {cost.marketComparison.averagePrice.toFixed(2)}
-                              </div>
-                            )}
-                          </div>
+                          {cost.usage && (
+                            <span className="truncate">{cost.usage}</span>
+                          )}
+                          
+                          {cost.marketComparison && (
+                            <span className="text-warning flex items-center gap-1">
+                              <AlertTriangle className="w-3 h-3" />
+                              Acima média
+                            </span>
+                          )}
                         </div>
                       </div>
                       
-                      <div className="flex flex-col space-y-2">
+                      {/* Ações compactas */}
+                      <div className="flex gap-1">
                         {cost.canCancel && cost.status === 'active' && (
                           <>
                             <Button 
                               size="sm" 
-                              variant="outline"
+                              variant="ghost"
+                              className="h-8 w-8 p-0"
                               onClick={() => handleAction(cost.id, 'edit')}
                               data-testid={`edit-cost-${cost.id}`}
                             >
@@ -671,7 +727,8 @@ export default function FixedCosts() {
                             </Button>
                             <Button 
                               size="sm" 
-                              variant="outline"
+                              variant="ghost"
+                              className="h-8 w-8 p-0"
                               onClick={() => handleAction(cost.id, 'pause')}
                               data-testid={`pause-cost-${cost.id}`}
                             >
@@ -679,7 +736,8 @@ export default function FixedCosts() {
                             </Button>
                             <Button 
                               size="sm" 
-                              variant="destructive"
+                              variant="ghost"
+                              className="h-8 w-8 p-0 text-danger hover:text-danger"
                               onClick={() => handleAction(cost.id, 'cancel')}
                               data-testid={`cancel-cost-${cost.id}`}
                             >
@@ -692,6 +750,7 @@ export default function FixedCosts() {
                           <Button 
                             size="sm" 
                             variant="outline"
+                            className="h-8 text-xs px-2"
                             onClick={() => handleAction(cost.id, 'reactivate')}
                             data-testid={`reactivate-cost-${cost.id}`}
                           >
@@ -701,8 +760,9 @@ export default function FixedCosts() {
                         
                         {cost.canRenegotiate && (
                           <Button 
-                            size="sm" 
+                            size="sm"
                             variant="secondary"
+                            className="h-8 text-xs px-2"
                             data-testid={`renegotiate-cost-${cost.id}`}
                           >
                             Renegociar

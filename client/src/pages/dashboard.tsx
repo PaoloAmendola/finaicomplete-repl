@@ -1,7 +1,7 @@
 import { 
   ArrowUpDown, CreditCard, TrendingUp, Target, ShoppingCart, Car, 
   DollarSign, AlertTriangle, Calendar, ChevronRight, Lightbulb,
-  Brain, ArrowRight, Clock, TrendingDown, Eye, Repeat
+  Brain, ArrowRight, Clock, TrendingDown, Eye, Repeat, Bot, RefreshCw
 } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -98,91 +98,157 @@ export default function Dashboard() {
   };
 
   return (
-    <div className="page-content space-y-4">
-      {/* Semáforo Financeiro */}
-      <Card className="border-2 border-primary/20">
-        <CardHeader>
-          <CardTitle className="text-lg">Resumo Financeiro Consolidado</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="mobile-grid-2 mb-4">
-            <div className="bg-success/10 p-3 rounded-lg border border-success/20 touch-target">
-              <div className="flex items-center space-x-2">
-                <span className="text-lg">💰</span>
-                <span className="text-xs text-muted-foreground">TENHO</span>
-              </div>
-              <p className="text-lg font-bold text-success" data-testid="current-balance">
-                R$ {currentBalance.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
-              </p>
-            </div>
-            <div className="bg-danger/10 p-3 rounded-lg border border-danger/20 touch-target">
-              <div className="flex items-center space-x-2">
-                <span className="text-lg">🔴</span>
-                <span className="text-xs text-muted-foreground">DEVO</span>
-              </div>
-              <p className="text-lg font-bold text-danger" data-testid="total-debts">
-                R$ {totalDebts.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
-              </p>
-            </div>
-            <div className="bg-info/10 p-3 rounded-lg border border-info/20 touch-target">
-              <div className="flex items-center space-x-2">
-                <span className="text-lg">🔵</span>
-                <span className="text-xs text-muted-foreground">A PAGAR</span>
-              </div>
-              <p className="text-lg font-bold text-info" data-testid="future-bills">
-                R$ {futureBills.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
-              </p>
-            </div>
-            <div className={`bg-${financialStatus.status}/10 p-3 rounded-lg border border-${financialStatus.status}/20`}>
-              <div className="flex items-center space-x-2">
-                <span className="text-lg">✅</span>
-                <span className="text-xs text-muted-foreground">RESULTADO</span>
-              </div>
-              <p className={`text-lg font-bold ${financialStatus.color}`} data-testid="net-result">
-                {netResult >= 0 ? 'SOBRA' : 'FALTA'} R$ {Math.abs(netResult).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
-              </p>
-              <p className={`text-xs ${financialStatus.color}`}>{financialStatus.text}</p>
-            </div>
+    <div className="page-content space-y-6">
+      {/* Header Principal moderno */}
+      <div className="flex items-center justify-between pb-6 border-b">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight">Dashboard</h1>
+          <p className="text-sm text-muted-foreground mt-1">
+            Visão completa da sua situação financeira
+          </p>
+        </div>
+        <div className="flex items-center gap-3">
+          <Badge variant="outline" className="text-sm font-medium">
+            Atualizado agora
+          </Badge>
+          <div className="flex gap-2">
+            <Button variant="outline" size="sm" onClick={() => setLocation("/ai-chat")}>
+              <Bot className="w-4 h-4" />
+              <span className="ml-2 hidden sm:inline">IA</span>
+            </Button>
+            <Button variant="outline" size="sm" data-testid="refresh-data">
+              <RefreshCw className="w-4 h-4" />
+              <span className="ml-2 hidden sm:inline">Atualizar</span>
+            </Button>
           </div>
-        </CardContent>
-      </Card>
+        </div>
+      </div>
 
-      {/* Cards Principais 2x2 */}
-      <div className="grid grid-cols-2 gap-4">
-        {/* Receitas Mês */}
-        <Card>
-          <CardContent className="p-4">
-            <div className="flex items-center space-x-2 mb-2">
-              <TrendingUp className="w-4 h-4 text-success" />
-              <span className="text-sm font-medium">Receitas Mês</span>
+      {/* Painel de Controle Financeiro */}
+      <div className="grid lg:grid-cols-4 gap-4">
+        <Card className="lg:col-span-4 bg-gradient-to-br from-primary/5 to-primary/10 border-primary/20">
+          <CardHeader className="pb-3">
+            <CardTitle className="flex items-center gap-2 text-lg">
+              <TrendingUp className="w-5 h-5 text-primary" />
+              Situação Atual
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+              {/* Saldo Atual */}
+              <div className="bg-success/15 p-3 rounded-lg border border-success/30">
+                <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide mb-1">Tenho</p>
+                <p className="text-xl font-bold text-success" data-testid="current-balance">
+                  R$ {currentBalance.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+                </p>
+                <p className="text-xs text-muted-foreground">Disponível</p>
+              </div>
+
+              {/* Total de Dívidas */}
+              <div className="bg-danger/15 p-3 rounded-lg border border-danger/30">
+                <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide mb-1">Devo</p>
+                <p className="text-xl font-bold text-danger" data-testid="total-debts">
+                  R$ {totalDebts.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+                </p>
+                <p className="text-xs text-muted-foreground">Vencidas</p>
+              </div>
+
+              {/* Contas a Pagar */}
+              <div className="bg-info/15 p-3 rounded-lg border border-info/30">
+                <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide mb-1">A Pagar</p>
+                <p className="text-xl font-bold text-info" data-testid="future-bills">
+                  R$ {futureBills.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+                </p>
+                <p className="text-xs text-muted-foreground">Este mês</p>
+              </div>
+
+              {/* Resultado */}
+              <div className={`p-3 rounded-lg border ${
+                netResult >= 0 
+                  ? 'bg-success/15 border-success/30' 
+                  : 'bg-danger/15 border-danger/30'
+              }`}>
+                <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide mb-1">Resultado</p>
+                <p className={`text-xl font-bold ${financialStatus.color}`} data-testid="net-result">
+                  {netResult >= 0 ? '+' : '-'} R$ {Math.abs(netResult).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+                </p>
+                <p className={`text-xs ${financialStatus.color}`}>{financialStatus.text}</p>
+              </div>
             </div>
-            <p className="text-2xl font-bold text-success" data-testid="monthly-income">
-              R$ {monthlyIncome.toLocaleString('pt-BR')}
-            </p>
-            <Progress value={78} className="mb-2" />
-            <div className="space-y-1">
-              <p className="text-xs text-muted-foreground">Meta: 78% atingida</p>
-              <p className="text-xs text-success">+5% vs mês anterior</p>
-              <p className="text-xs text-info">Próximas: R$ 1.200 em 5 dias</p>
+
+            {/* Alerta de situação crítica */}
+            {netResult < -1000 && (
+              <div className="mt-4 flex items-center gap-2 p-3 bg-danger/15 border border-danger/30 rounded-lg">
+                <AlertTriangle className="w-4 h-4 text-danger" />
+                <p className="text-sm font-medium text-danger">
+                  Situação crítica: déficit de R$ {Math.abs(netResult).toFixed(2)}
+                </p>
+              </div>
+            )}
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Cards de Performance */}
+      <div className="grid lg:grid-cols-2 gap-6">
+        {/* Receitas */}
+        <Card className="modern-card">
+          <CardHeader className="pb-3">
+            <CardTitle className="flex items-center gap-2 text-lg">
+              <TrendingUp className="w-5 h-5 text-success" />
+              Receitas
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div>
+              <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide mb-1">Este Mês</p>
+              <p className="text-3xl font-bold text-success" data-testid="monthly-income">
+                R$ {monthlyIncome.toLocaleString('pt-BR')}
+              </p>
+            </div>
+            
+            <Progress value={78} className="h-2" />
+            
+            <div className="grid grid-cols-2 gap-3 text-xs">
+              <div className="bg-success/10 p-2 rounded">
+                <span className="text-muted-foreground">Meta: </span>
+                <span className="font-semibold text-success">78%</span>
+              </div>
+              <div className="bg-primary/10 p-2 rounded">
+                <span className="text-muted-foreground">Crescimento: </span>
+                <span className="font-semibold text-primary">+5%</span>
+              </div>
             </div>
           </CardContent>
         </Card>
 
-        {/* Despesas Mês */}
-        <Card>
-          <CardContent className="p-4">
-            <div className="flex items-center space-x-2 mb-2">
-              <TrendingDown className="w-4 h-4 text-danger" />
-              <span className="text-sm font-medium">Despesas Mês</span>
+        {/* Despesas */}
+        <Card className="modern-card">
+          <CardHeader className="pb-3">
+            <CardTitle className="flex items-center gap-2 text-lg">
+              <TrendingDown className="w-5 h-5 text-danger" />
+              Despesas
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div>
+              <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide mb-1">Este Mês</p>
+              <p className="text-3xl font-bold text-danger" data-testid="monthly-expenses">
+                R$ {monthlyExpenses.toLocaleString('pt-BR')}
+              </p>
             </div>
-            <p className="text-2xl font-bold text-danger" data-testid="monthly-expenses">
-              R$ {monthlyExpenses.toLocaleString('pt-BR')}
-            </p>
-            <Progress value={65} className="mb-2" />
-            <div className="space-y-1">
-              <p className="text-xs text-muted-foreground">65% do orçamento</p>
-              <p className="text-xs text-warning">⚠️ 15% acima do planejado</p>
-              <p className="text-xs">Top: Alimentação (R$ 456)</p>
+            
+            <Progress value={65} className="h-2" />
+            
+            <div className="grid grid-cols-2 gap-3 text-xs">
+              <div className="bg-warning/10 p-2 rounded">
+                <span className="text-muted-foreground">Orçamento: </span>
+                <span className="font-semibold text-warning">65%</span>
+              </div>
+              <div className="bg-info/10 p-2 rounded">
+                <span className="text-muted-foreground">Maior: </span>
+                <span className="font-semibold text-info">Moradia</span>
+              </div>
             </div>
           </CardContent>
         </Card>
@@ -337,27 +403,55 @@ export default function Dashboard() {
         </Alert>
       </div>
 
-      {/* Próximos Vencimentos */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-lg">Próximos Vencimentos</CardTitle>
+      {/* Próximos Vencimentos - Design compacto */}
+      <Card className="modern-card border-warning/30 bg-gradient-to-br from-warning/5 to-warning/10">
+        <CardHeader className="pb-3">
+          <CardTitle className="flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <Calendar className="w-5 h-5 text-warning" />
+              <span className="text-lg">Próximos Vencimentos</span>
+            </div>
+            <Badge variant="outline" className="text-sm">
+              {upcomingBills.length} contas
+            </Badge>
+          </CardTitle>
         </CardHeader>
-        <CardContent>
-          <div className="flex space-x-3 overflow-x-auto pb-2">
-            {upcomingBills.map((bill, index) => (
-              <div 
-                key={index}
-                className={`min-w-[140px] p-3 rounded-lg ${getBillUrgencyStyle(bill.urgency)}`}
-                data-testid={`upcoming-bill-${index}`}
-              >
-                <p className="text-xs font-medium mb-1">
-                  {bill.days === 0 ? 'HOJE' : bill.days === 1 ? 'AMANHÃ' : `${bill.days} DIAS`}
-                </p>
-                <p className="font-bold">R$ {bill.amount.toFixed(2)}</p>
-                <p className="text-xs">{bill.name}</p>
+        <CardContent className="space-y-3">
+          {upcomingBills.map((bill, index) => (
+            <div key={index} className={`p-3 rounded-lg border transition-all duration-200 modern-card ${getBillUrgencyStyle(bill.urgency)}`} data-testid={`upcoming-bill-${index}`}>
+              <div className="flex items-center justify-between">
+                <div className="flex-1 min-w-0">
+                  <p className="font-semibold text-sm truncate">{bill.name}</p>
+                  <div className="flex items-center gap-2 mt-1">
+                    <Badge 
+                      variant={bill.urgency === "today" ? "destructive" : "outline"} 
+                      className="text-xs h-5 px-1.5"
+                    >
+                      {bill.days === 0 ? "HOJE" : 
+                       bill.days === 1 ? "AMANHÃ" : 
+                       `${bill.days} dias`}
+                    </Badge>
+                    {bill.urgency === "today" && (
+                      <span className="text-xs text-danger font-medium">URGENTE</span>
+                    )}
+                  </div>
+                </div>
+                <div className="text-right ml-3">
+                  <p className="font-bold text-sm">R$ {bill.amount.toFixed(2)}</p>
+                </div>
               </div>
-            ))}
-          </div>
+            </div>
+          ))}
+          
+          <Button 
+            variant="outline" 
+            className="w-full mt-4 h-9 text-sm" 
+            onClick={() => setLocation('/bills')}
+            data-testid="view-all-bills"
+          >
+            <ArrowRight className="w-4 h-4 mr-2" />
+            Ver Todas as Contas
+          </Button>
         </CardContent>
       </Card>
 

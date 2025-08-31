@@ -223,33 +223,35 @@ export default function Planning() {
   };
 
   return (
-    <div className="page-content space-y-6">
-      {/* Header */}
-      <div className="flex items-center justify-between">
+    <div className="page-content space-y-4">
+      {/* Header moderno e profissional */}
+      <div className="flex items-center justify-between p-4 bg-background border-b">
         <div>
-          <h1 className="text-2xl font-bold">Planejamento Financeiro</h1>
-          <p className="text-sm text-muted-foreground">Metas, projeções e simulações inteligentes</p>
+          <h1 className="text-2xl font-bold tracking-tight">Planejamento</h1>
+          <p className="text-sm text-muted-foreground mt-1">Metas e análises financeiras</p>
         </div>
-        <div className="flex space-x-2">
+        <div className="flex items-center gap-2">
           <Button 
             variant="outline" 
-            size="icon"
+            size="sm"
             onClick={() => setShowUploadModal(true)}
             data-testid="upload-data"
           >
             <Upload className="w-4 h-4" />
+            <span className="ml-2 hidden sm:inline">Importar</span>
           </Button>
           <Button 
             variant="outline" 
-            size="icon"
+            size="sm"
             onClick={handleExportReport}
             data-testid="export-report"
           >
             <Download className="w-4 h-4" />
+            <span className="ml-2 hidden sm:inline">Exportar</span>
           </Button>
           <Button 
-            variant="ghost" 
-            size="icon"
+            variant="outline" 
+            size="sm"
             onClick={() => setShowValues(!showValues)}
             data-testid="toggle-values-visibility"
           >
@@ -258,14 +260,15 @@ export default function Planning() {
         </div>
       </div>
 
-      {/* Tabs principais */}
-      <Tabs value={activeTab} onValueChange={setActiveTab}>
-        <TabsList className="grid w-full grid-cols-4">
-          <TabsTrigger value="metas">🎯 Metas</TabsTrigger>
-          <TabsTrigger value="projecoes">📈 Projeções</TabsTrigger>
-          <TabsTrigger value="simulador">🎲 Simulador</TabsTrigger>
-          <TabsTrigger value="analytics">📊 Analytics</TabsTrigger>
-        </TabsList>
+      {/* Navegação moderna */}
+      <div className="px-4">
+        <Tabs value={activeTab} onValueChange={setActiveTab}>
+          <TabsList className="grid w-full grid-cols-4 h-10">
+            <TabsTrigger value="metas" className="text-sm">Metas</TabsTrigger>
+            <TabsTrigger value="projecoes" className="text-sm">Projeções</TabsTrigger>
+            <TabsTrigger value="simulador" className="text-sm">Simulador</TabsTrigger>
+            <TabsTrigger value="analytics" className="text-sm">Análises</TabsTrigger>
+          </TabsList>
 
         {/* Tab Metas Financeiras */}
         <TabsContent value="metas" className="space-y-6">
@@ -968,6 +971,7 @@ export default function Planning() {
           </Card>
         </TabsContent>
       </Tabs>
+      </div>
 
       {/* Modal Nova Meta */}
       <Dialog open={showNewMetaModal} onOpenChange={setShowNewMetaModal}>

@@ -100,7 +100,8 @@
 
   body {
     @apply font-sans antialiased bg-background text-foreground;
-    font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
     /* Prevent bounce scrolling on mobile */
     overscroll-behavior: none;
     /* Better touch experience */
@@ -109,6 +110,10 @@
     -webkit-tap-highlight-color: transparent;
     /* Smooth scrolling */
     scroll-behavior: smooth;
+    /* Better text rendering */
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
 
   /* Better button touch targets for mobile */
@@ -151,7 +156,7 @@
   /* Enhanced balance card with better mobile spacing */
   .balance-card {
     background: linear-gradient(135deg, hsl(0, 0%, 10%) 0%, hsl(0, 0%, 16%) 100%);
-    @apply rounded-xl p-4 border border-border/50;
+    @apply rounded-xl p-4 border border-border;
   }
   
   /* Mobile-optimized category pills */
@@ -162,18 +167,41 @@
   
   /* Enhanced transaction items for touch */
   .transaction-item {
-    @apply transition-all duration-200 ease-in-out p-4 rounded-lg;
+    @apply transition-all duration-200 ease-in-out p-3 rounded-lg border border-transparent;
     min-height: 56px;
+    backdrop-filter: blur(8px);
   }
   
   .transaction-item:active {
-    @apply bg-secondary scale-95;
+    @apply bg-secondary scale-95 border-border;
+    transform: translateY(1px);
   }
   
   @media (hover: hover) {
     .transaction-item:hover {
-      @apply bg-secondary;
+      @apply bg-secondary border-border shadow-sm;
+      transform: translateY(-1px);
     }
+  }
+
+  /* Modern card improvements */
+  .modern-card {
+    @apply bg-card border border-border rounded-xl shadow-sm backdrop-blur-sm;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .modern-card:hover {
+    @apply shadow-md border-border;
+    transform: translateY(-2px);
+  }
+
+  /* Professional gradients */
+  .gradient-primary {
+    background: linear-gradient(135deg, hsl(var(--primary)) 0%, hsl(var(--primary)) 100%);
+  }
+
+  .gradient-surface {
+    background: linear-gradient(135deg, hsl(var(--background)) 0%, hsl(var(--muted)/0.3) 100%);
   }
   
   /* Mobile-optimized floating action button */
@@ -338,5 +366,59 @@
   .mobile-height {
     min-height: 100vh;
     min-height: 100dvh;
+  }
+
+  /* Professional design enhancements */
+  .card-professional {
+    @apply bg-card border-border shadow-sm hover:shadow-lg transition-all duration-300 backdrop-blur-sm;
+  }
+
+  .card-interactive {
+    @apply hover:border-border hover:bg-card hover:shadow-md transform hover:scale-[1.01] transition-all duration-200;
+  }
+
+  .card-compact {
+    @apply bg-card border-border rounded-lg p-3 shadow-sm;
+  }
+
+  /* Modern button styling */
+  .btn-modern {
+    @apply transition-all duration-200 font-medium tracking-wide hover:scale-105;
+  }
+
+  /* Professional badge styling */
+  .badge-modern {
+    @apply font-medium tracking-wide px-3 py-1 rounded-full;
+  }
+
+  /* Enhanced grid layouts */
+  .grid-professional {
+    @apply grid gap-3;
+  }
+
+  .grid-compact {
+    @apply grid gap-2;
+  }
+
+  /* Modern typography */
+  .text-professional {
+    @apply font-medium tracking-tight;
+  }
+
+  .text-compact {
+    @apply text-sm font-medium;
+  }
+
+  .text-modern-heading {
+    @apply text-2xl font-bold tracking-tight;
+  }
+
+  /* Enhanced visual hierarchy */
+  .section-modern {
+    @apply space-y-3;
+  }
+
+  .section-compact {
+    @apply space-y-2;
   }
 }

@@ -528,10 +528,12 @@ export default function AIChat() {
         <DialogContent className="max-w-4xl h-[90vh] p-0">
           <DialogHeader className="p-4 border-b">
             <DialogTitle className="flex items-center justify-between">
-              <div className="flex items-center space-x-2">
-                <Brain className="w-5 h-5 text-success" />
-                <span>Assistente Financeiro IA</span>
-                <Badge variant="outline" className="text-xs">Online</Badge>
+              <div className="flex items-center space-x-3">
+                <Brain className="w-6 h-6 text-success" />
+                <div>
+                  <span className="text-lg font-bold">Assistente Financeiro</span>
+                  <Badge variant="outline" className="ml-2 text-xs bg-success/10 text-success border-success/20">Online</Badge>
+                </div>
               </div>
               <Button
                 variant="ghost"
@@ -611,21 +613,21 @@ export default function AIChat() {
   return (
     <>
       <Card className="fixed bottom-6 right-6 w-80 h-96 shadow-xl z-50 flex flex-col">
-        {/* Header */}
-        <div className="flex items-center justify-between p-3 border-b">
+        {/* Header moderno */}
+        <div className="flex items-center justify-between p-3 border-b bg-background/95 backdrop-blur">
           <div className="flex items-center space-x-2">
-            <Brain className="w-4 h-4 text-success" />
-            <span className="font-medium text-sm">IA Financeira</span>
-            <Badge variant="outline" className="text-xs">Online</Badge>
+            <Brain className="w-5 h-5 text-success" />
+            <span className="font-semibold text-sm">Assistente IA</span>
+            <Badge variant="outline" className="text-xs bg-success/10 text-success border-success/20">Online</Badge>
           </div>
-          <div className="flex space-x-1">
+          <div className="flex items-center gap-1">
             <Button
               variant="ghost"
               size="icon"
-              className="w-6 h-6"
+              className="w-7 h-7"
               onClick={() => setIsFullscreen(true)}
             >
-              <Maximize2 className="w-3 h-3" />
+              <Maximize2 className="w-4 h-4" />
             </Button>
             <Button
               variant="ghost"
