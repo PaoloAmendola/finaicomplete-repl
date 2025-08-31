@@ -167,100 +167,45 @@ export default function Dashboard() {
           </CardContent>
         </Card>
 
-        {/* Dívidas em Atraso */}
-        <Card className="border-danger/50">
-          <CardContent className="p-4">
-            <div className="flex items-center space-x-2 mb-2">
-              <AlertTriangle className="w-4 h-4 text-danger" />
-              <span className="text-sm font-medium">Dívidas em Atraso</span>
-            </div>
-            <Badge variant="destructive" className="mb-2">3 contas vencidas</Badge>
-            <div className="space-y-1">
-              <p className="text-sm">Original: R$ 536,40</p>
-              <p className="text-sm text-warning">Juros: R$ 47,23</p>
-              <p className="text-lg font-bold text-danger" data-testid="overdue-debts">
-                TOTAL: R$ 583,63
-              </p>
-            </div>
-            <Button size="sm" variant="destructive" className="w-full mt-2" onClick={() => setLocation('/bills')}>
-              RESOLVER AGORA
-            </Button>
-          </CardContent>
-        </Card>
-
-        {/* Custos Fixos */}
-        <Card className="border-warning/40 bg-gradient-to-br from-warning/5 to-warning/10">
+        {/* Dívidas em Atraso - Layout Retangular */}
+        <Card className="border-danger/50 col-span-2">
           <CardContent className="p-4">
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center space-x-2">
-                <div className="p-1.5 bg-warning/20 rounded-lg">
-                  <Repeat className="w-4 h-4 text-warning" />
+                <div className="p-1.5 bg-danger/20 rounded-lg">
+                  <AlertTriangle className="w-4 h-4 text-danger" />
                 </div>
                 <div>
-                  <h3 className="text-base font-bold text-foreground">Custos Fixos</h3>
-                  <p className="text-xs text-muted-foreground">Mensais</p>
+                  <h3 className="text-base font-bold text-foreground">Dívidas em Atraso</h3>
+                  <p className="text-xs text-muted-foreground">Contas vencidas</p>
                 </div>
               </div>
-              <div className="text-right">
-                <p className="text-lg font-bold text-warning">R$ 3.413</p>
-                <p className="text-xs text-muted-foreground">por mês</p>
+              <Badge variant="destructive" className="text-sm">3 contas vencidas</Badge>
+            </div>
+            
+            <div className="grid grid-cols-3 gap-4 mb-4">
+              <div className="bg-background/50 rounded-lg p-3 text-center">
+                <p className="text-xs text-muted-foreground mb-1">Valor Original</p>
+                <p className="text-lg font-bold text-foreground">R$ 536,40</p>
+              </div>
+              <div className="bg-warning/10 rounded-lg p-3 text-center">
+                <p className="text-xs text-muted-foreground mb-1">Juros Acumulados</p>
+                <p className="text-lg font-bold text-warning">R$ 47,23</p>
+              </div>
+              <div className="bg-danger/10 rounded-lg p-3 text-center">
+                <p className="text-xs text-muted-foreground mb-1">Total a Pagar</p>
+                <p className="text-lg font-bold text-danger" data-testid="overdue-debts">R$ 583,63</p>
               </div>
             </div>
             
-            {/* Breakdown por categoria */}
-            <div className="space-y-2.5 mb-4">
-              <div className="flex items-center justify-between py-2 px-3 bg-background/50 rounded-lg">
-                <div className="flex items-center space-x-2">
-                  <span className="text-base">🏠</span>
-                  <span className="text-sm font-medium">Essenciais</span>
-                </div>
-                <span className="text-sm font-bold">R$ 2.147</span>
-              </div>
-              <div className="flex items-center justify-between py-2 px-3 bg-background/50 rounded-lg">
-                <div className="flex items-center space-x-2">
-                  <span className="text-base">📱</span>
-                  <span className="text-sm font-medium">Assinaturas</span>
-                </div>
-                <span className="text-sm font-bold">R$ 206</span>
-              </div>
-              <div className="flex items-center justify-between py-2 px-3 bg-background/50 rounded-lg">
-                <div className="flex items-center space-x-2">
-                  <span className="text-base">🔧</span>
-                  <span className="text-sm font-medium">Serviços</span>
-                </div>
-                <span className="text-sm font-bold">R$ 846</span>
-              </div>
-            </div>
-            
-            {/* Indicador de comprometimento */}
-            <div className="bg-warning/15 border border-warning/30 rounded-lg p-3 mb-3">
-              <div className="flex items-center justify-between mb-2">
-                <span className="text-sm font-semibold text-foreground">Renda Comprometida</span>
-                <span className="text-xl font-bold text-warning">75.8%</span>
-              </div>
-              <Progress value={75.8} className="h-2.5 mb-2" />
-              <div className="flex justify-between text-xs">
-                <span className="text-muted-foreground">Limite recomendado: 65%</span>
-                <span className="text-warning font-medium">Acima do ideal</span>
-              </div>
-            </div>
-            
-            {/* Oportunidade de economia */}
-            <div className="bg-success/15 border border-success/30 rounded-lg p-2.5 mb-3">
-              <div className="flex items-center space-x-2">
-                <Lightbulb className="w-4 h-4 text-success" />
-                <span className="text-sm font-semibold text-success">Economia potencial: R$ 126/mês</span>
-              </div>
-            </div>
-            
-            <Button size="sm" variant="outline" className="w-full font-medium" onClick={() => setLocation('/fixed-costs')}>
-              Gerenciar Custos Fixos
+            <Button variant="destructive" className="w-full font-medium" onClick={() => setLocation('/bills')}>
+              Resolver Agora - Evitar Mais Juros
             </Button>
           </CardContent>
         </Card>
 
-        {/* Metas Ativas */}
-        <Card className="border-primary/40 bg-gradient-to-br from-primary/5 to-primary/10">
+        {/* Metas Ativas - Layout Retangular */}
+        <Card className="border-primary/40 bg-gradient-to-br from-primary/5 to-primary/10 col-span-2">
           <CardContent className="p-4">
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center space-x-2">
@@ -269,67 +214,81 @@ export default function Dashboard() {
                 </div>
                 <div>
                   <h3 className="text-base font-bold text-foreground">Metas Ativas</h3>
-                  <p className="text-xs text-muted-foreground">3 objetivos</p>
+                  <p className="text-xs text-muted-foreground">3 objetivos em andamento</p>
                 </div>
               </div>
               <div className="text-right">
                 <p className="text-lg font-bold text-primary">64%</p>
-                <p className="text-xs text-muted-foreground">progresso</p>
+                <p className="text-xs text-muted-foreground">progresso médio</p>
               </div>
             </div>
             
-            {/* Meta principal em destaque */}
-            <div className="bg-background/50 rounded-lg p-3 mb-3">
-              <div className="flex items-center justify-between mb-2">
-                <div className="flex items-center space-x-2">
-                  <span className="text-base">✈️</span>
-                  <span className="text-sm font-semibold">Viagem Europa</span>
+            {/* Todas as metas em grid horizontal */}
+            <div className="grid grid-cols-3 gap-4 mb-4">
+              {/* Viagem Europa */}
+              <div className="bg-background/50 rounded-lg p-3">
+                <div className="flex items-center justify-between mb-2">
+                  <div className="flex items-center space-x-1">
+                    <span className="text-sm">✈️</span>
+                    <span className="text-sm font-semibold">Viagem</span>
+                  </div>
+                  <Badge variant="secondary" className="text-xs text-warning bg-warning/20 border-warning/40">
+                    Atrasada
+                  </Badge>
                 </div>
-                <Badge variant="secondary" className="text-warning border-warning/40 bg-warning/10">
-                  Atrasada
-                </Badge>
-              </div>
-              <Progress value={40} className="h-2.5 mb-2" />
-              <div className="flex justify-between text-xs">
-                <span className="text-muted-foreground">R$ 3.200 de R$ 8.000</span>
-                <span className="text-warning font-medium">40%</span>
-              </div>
-            </div>
-            
-            {/* Resumo das outras metas */}
-            <div className="space-y-2 mb-3">
-              <div className="flex items-center justify-between text-sm">
-                <div className="flex items-center space-x-2">
-                  <span className="text-base">🚗</span>
-                  <span className="font-medium">Carro</span>
-                </div>
-                <div className="flex items-center space-x-2">
-                  <Progress value={75} className="w-12 h-1.5" />
-                  <span className="text-xs font-medium text-success">75%</span>
+                <Progress value={40} className="h-2 mb-2" />
+                <div className="text-center">
+                  <p className="text-xs text-muted-foreground">R$ 3.200 de R$ 8.000</p>
+                  <p className="text-sm font-bold text-warning">40%</p>
                 </div>
               </div>
-              <div className="flex items-center justify-between text-sm">
-                <div className="flex items-center space-x-2">
-                  <span className="text-base">🏠</span>
-                  <span className="font-medium">Casa</span>
+              
+              {/* Carro */}
+              <div className="bg-background/50 rounded-lg p-3">
+                <div className="flex items-center justify-between mb-2">
+                  <div className="flex items-center space-x-1">
+                    <span className="text-sm">🚗</span>
+                    <span className="text-sm font-semibold">Carro</span>
+                  </div>
+                  <Badge variant="secondary" className="text-xs text-success bg-success/20 border-success/40">
+                    No prazo
+                  </Badge>
                 </div>
-                <div className="flex items-center space-x-2">
-                  <Progress value={88} className="w-12 h-1.5" />
-                  <span className="text-xs font-medium text-success">88%</span>
+                <Progress value={75} className="h-2 mb-2" />
+                <div className="text-center">
+                  <p className="text-xs text-muted-foreground">R$ 15.000 de R$ 20.000</p>
+                  <p className="text-sm font-bold text-success">75%</p>
+                </div>
+              </div>
+              
+              {/* Casa */}
+              <div className="bg-background/50 rounded-lg p-3">
+                <div className="flex items-center justify-between mb-2">
+                  <div className="flex items-center space-x-1">
+                    <span className="text-sm">🏠</span>
+                    <span className="text-sm font-semibold">Casa</span>
+                  </div>
+                  <Badge variant="secondary" className="text-xs text-success bg-success/20 border-success/40">
+                    Adiantada
+                  </Badge>
+                </div>
+                <Progress value={88} className="h-2 mb-2" />
+                <div className="text-center">
+                  <p className="text-xs text-muted-foreground">R$ 44.000 de R$ 50.000</p>
+                  <p className="text-sm font-bold text-success">88%</p>
                 </div>
               </div>
             </div>
             
             {/* Necessário economizar */}
-            <div className="bg-primary/15 border border-primary/30 rounded-lg p-2.5 mb-3">
+            <div className="bg-primary/15 border border-primary/30 rounded-lg p-3 mb-3">
               <div className="flex items-center justify-between">
-                <span className="text-sm font-semibold text-foreground">Necessário economizar</span>
-                <span className="text-base font-bold text-primary" data-testid="required-savings">R$ 890/mês</span>
+                <span className="text-sm font-semibold text-foreground">Necessário economizar para atingir todas as metas no prazo</span>
+                <span className="text-lg font-bold text-primary" data-testid="required-savings">R$ 890/mês</span>
               </div>
-              <p className="text-xs text-muted-foreground mt-1">Para atingir todas as metas no prazo</p>
             </div>
             
-            <Button size="sm" variant="outline" className="w-full font-medium" onClick={() => setLocation('/planning')}>
+            <Button variant="outline" className="w-full font-medium" onClick={() => setLocation('/planning')}>
               Ver Planejamento Completo
             </Button>
           </CardContent>
