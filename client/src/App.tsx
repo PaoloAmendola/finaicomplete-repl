@@ -4,6 +4,12 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { NotificationProvider } from "@/components/notifications/notification-system";
+import { TransactionsProvider } from "@/contexts/transactions-context";
+import { BillsProvider } from "@/contexts/bills-context";
+import { CreditCardsProvider } from "@/contexts/credit-cards-context";
+import { AnalyticsProvider } from "@/contexts/analytics-context";
+import { RecurringProvider } from "@/contexts/recurring-context";
+import { UIProvider } from "@/contexts/ui-context";
 import NotFound from "@/pages/not-found";
 import Dashboard from "@/pages/dashboard";
 import Transactions from "@/pages/transactions";
@@ -17,6 +23,9 @@ import BottomNavigation from "@/components/layout/bottom-navigation";
 import Header from "@/components/layout/header";
 import FloatingActionButton from "@/components/layout/floating-action-button";
 import AIChat from "@/components/ai-chat/ai-chat";
+import { TransactionModal } from "@/components/modals/transaction-modal";
+import { BillModal } from "@/components/modals/bill-modal";
+import { CardModal } from "@/components/modals/card-modal";
 
 function Router() {
   return (
@@ -38,18 +47,33 @@ function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
-        <NotificationProvider>
-          <div className="min-h-screen bg-background text-foreground">
-            <Header />
-            <main className="pb-20">
-              <Router />
-            </main>
-            <BottomNavigation />
-            <FloatingActionButton />
-            <AIChat />
-            <Toaster />
-          </div>
-        </NotificationProvider>
+        <UIProvider>
+          <NotificationProvider>
+            <TransactionsProvider>
+              <BillsProvider>
+                <CreditCardsProvider>
+                  <RecurringProvider>
+                    <AnalyticsProvider>
+                      <div className="min-h-screen bg-background text-foreground">
+                        <Header />
+                        <main className="pb-20">
+                          <Router />
+                        </main>
+                        <BottomNavigation />
+                        <FloatingActionButton />
+                        <AIChat />
+                        <TransactionModal />
+                        <BillModal />
+                        <CardModal />
+                        <Toaster />
+                      </div>
+                    </AnalyticsProvider>
+                  </RecurringProvider>
+                </CreditCardsProvider>
+              </BillsProvider>
+            </TransactionsProvider>
+          </NotificationProvider>
+        </UIProvider>
       </TooltipProvider>
     </QueryClientProvider>
   );
