@@ -38,7 +38,7 @@ export default function Accounts() {
   const pendingBills = mockBills.filter(bill => bill.status === "pending").length;
 
   return (
-    <div className="p-4 space-y-6">
+    <div className="page-content space-y-6">
       {/* Accounts Overview */}
       <Card>
         <CardContent className="p-4">
@@ -49,7 +49,7 @@ export default function Accounts() {
               return (
                 <div 
                   key={account.id} 
-                  className="flex items-center justify-between p-3 bg-secondary rounded-lg"
+                  className="flex items-center justify-between p-4 bg-secondary rounded-lg touch-target"
                   data-testid={`account-${account.id}`}
                 >
                   <div className="flex items-center space-x-3">
@@ -103,7 +103,7 @@ export default function Accounts() {
               return (
                 <div 
                   key={bill.id} 
-                  className="flex items-center justify-between p-3 bg-secondary rounded-lg"
+                  className="flex items-center justify-between p-4 bg-secondary rounded-lg touch-target"
                   data-testid={`bill-${bill.id}`}
                 >
                   <div className="flex items-center space-x-3">

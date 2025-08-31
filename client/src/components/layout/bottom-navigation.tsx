@@ -19,8 +19,8 @@ export default function BottomNavigation() {
   };
 
   return (
-    <nav className="fixed bottom-0 left-0 right-0 bg-card border-t border-border z-50">
-      <div className="flex justify-around items-center py-2 relative">
+    <nav className="bottom-nav">
+      <div className="flex justify-around items-center py-3 px-2 relative">
         <div 
           className="tab-indicator w-1/5" 
           style={{ 
@@ -37,13 +37,14 @@ export default function BottomNavigation() {
               key={item.path}
               onClick={() => setLocation(item.path)}
               className={cn(
-                "flex flex-col items-center py-2 px-4 transition-colors",
-                isActive ? "text-primary" : "text-muted-foreground"
+                "flex flex-col items-center py-2 px-2 transition-all duration-200 touch-target min-w-0 flex-1",
+                isActive ? "text-primary scale-105" : "text-muted-foreground",
+                "active:scale-95"
               )}
               data-testid={item.testId}
             >
-              <Icon className="w-5 h-5 mb-1" />
-              <span className="text-xs font-medium">{item.label}</span>
+              <Icon className="w-5 h-5 mb-1 flex-shrink-0" />
+              <span className="text-xs font-medium truncate max-w-full">{item.label}</span>
             </button>
           );
         })}

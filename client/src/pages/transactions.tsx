@@ -291,9 +291,9 @@ export default function Transactions() {
     (filters.minAmount > 0 || filters.maxAmount < 10000 ? 1 : 0);
 
   return (
-    <div className="flex flex-col h-full">
+    <div className="flex flex-col mobile-height">
       {/* Header Inteligente */}
-      <div className="p-4 bg-background border-b space-y-4">
+      <div className="p-4 bg-background border-b space-y-4 safe-top">
         {/* Resumo do Período */}
         <div className="flex items-center justify-between">
           <div>

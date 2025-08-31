@@ -62,7 +62,7 @@ export default function Cards() {
   };
 
   return (
-    <div className="p-4 space-y-6">
+    <div className="page-content space-y-6">
       {/* Credit Cards */}
       <div className="space-y-4">
         {mockCreditCards.map((card) => (

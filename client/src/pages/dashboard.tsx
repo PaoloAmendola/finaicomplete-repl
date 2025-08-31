@@ -78,15 +78,15 @@ export default function Dashboard() {
   };
 
   return (
-    <div className="p-4 space-y-6 pb-24">
+    <div className="page-content space-y-4">
       {/* Semáforo Financeiro */}
       <Card className="border-2 border-primary/20">
         <CardHeader>
           <CardTitle className="text-lg">Resumo Financeiro Consolidado</CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="grid grid-cols-2 gap-4 mb-4">
-            <div className="bg-success/10 p-3 rounded-lg border border-success/20">
+          <div className="mobile-grid-2 mb-4">
+            <div className="bg-success/10 p-3 rounded-lg border border-success/20 touch-target">
               <div className="flex items-center space-x-2">
                 <span className="text-lg">💰</span>
                 <span className="text-xs text-muted-foreground">TENHO</span>
@@ -95,7 +95,7 @@ export default function Dashboard() {
                 R$ {currentBalance.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
               </p>
             </div>
-            <div className="bg-danger/10 p-3 rounded-lg border border-danger/20">
+            <div className="bg-danger/10 p-3 rounded-lg border border-danger/20 touch-target">
               <div className="flex items-center space-x-2">
                 <span className="text-lg">🔴</span>
                 <span className="text-xs text-muted-foreground">DEVO</span>
@@ -104,7 +104,7 @@ export default function Dashboard() {
                 R$ {totalDebts.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
               </p>
             </div>
-            <div className="bg-info/10 p-3 rounded-lg border border-info/20">
+            <div className="bg-info/10 p-3 rounded-lg border border-info/20 touch-target">
               <div className="flex items-center space-x-2">
                 <span className="text-lg">🔵</span>
                 <span className="text-xs text-muted-foreground">A PAGAR</span>

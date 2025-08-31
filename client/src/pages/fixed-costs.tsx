@@ -329,7 +329,7 @@ export default function FixedCosts() {
   const simulatorResults = useMemo(() => calculateSimulatorSavings(), [simulatorItems]);
 
   return (
-    <div className="p-4 space-y-6 pb-24">
+    <div className="page-content space-y-6">
       {/* Header com Toggle de Valores */}
       <div className="flex items-center justify-between">
         <div>

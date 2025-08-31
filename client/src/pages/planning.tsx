@@ -25,12 +25,12 @@ export default function Planning() {
   const savingsAmount = monthlyIncome * (savingsRate[0] / 100);
 
   return (
-    <div className="p-4 space-y-6">
+    <div className="page-content space-y-6">
       {/* Financial Overview */}
       <Card>
         <CardContent className="p-4">
           <h3 className="text-lg font-semibold mb-4">Resumo Financeiro</h3>
-          <div className="grid grid-cols-2 gap-4">
+          <div className="mobile-grid-2">
             <div className="bg-secondary rounded-lg p-3 text-center">
               <p className="text-2xl font-bold text-success">R$ 8.500</p>
               <p className="text-xs text-muted-foreground">Receita Mensal</p>

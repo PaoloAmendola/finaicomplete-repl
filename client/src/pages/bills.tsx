@@ -236,7 +236,7 @@ export default function Bills() {
   };
 
   return (
-    <div className="p-4 space-y-6 pb-24">
+    <div className="page-content space-y-6">
       {/* Dashboard Consolidado "MINHAS DÍVIDAS" */}
       <Card className="border-2 border-danger/20">
         <CardHeader>
