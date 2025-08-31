@@ -20,13 +20,63 @@ export default function Dashboard() {
   const [, setLocation] = useLocation();
   const [currentInsight, setCurrentInsight] = useState(0);
 
-  // Dados calculados
-  const currentBalance = 2847.30;
-  const totalDebts = 1583.63;
-  const futureBills = 3890.00;
-  const netResult = currentBalance - totalDebts - futureBills;
-  const monthlyIncome = 4500.00;
-  const monthlyExpenses = 2653.70;
+  // Cálculos dinâmicos baseados nos dados reais
+  const calculateFinancialData = () => {
+    // Calcular saldo atual baseado nas transações
+    const totalIncome = mockTransactions
+      .filter(t => t.type === 'income')
+      .reduce((sum, t) => sum + parseFloat(t.amount), 0);
+    
+    const totalExpenses = mockTransactions
+      .filter(t => t.type === 'expense')
+      .reduce((sum, t) => sum + Math.abs(parseFloat(t.amount)), 0);
+    
+    const currentBalance = totalIncome - totalExpenses;
+
+    // Calcular receitas e despesas do mês atual
+    const currentMonth = new Date().getMonth();
+    const currentYear = new Date().getFullYear();
+    
+    const monthlyIncome = mockTransactions
+      .filter(t => {
+        const date = new Date(t.date);
+        return t.type === 'income' && 
+               date.getMonth() === currentMonth && 
+               date.getFullYear() === currentYear;
+      })
+      .reduce((sum, t) => sum + parseFloat(t.amount), 0);
+
+    const monthlyExpenses = mockTransactions
+      .filter(t => {
+        const date = new Date(t.date);
+        return t.type === 'expense' && 
+               date.getMonth() === currentMonth && 
+               date.getFullYear() === currentYear;
+      })
+      .reduce((sum, t) => sum + Math.abs(parseFloat(t.amount)), 0);
+
+    // Calcular dívidas totais de cartões (simulado)
+    const totalDebts = 1583.63; // Manter valor simulado por enquanto
+
+    // Calcular contas futuras
+    const futureBills = mockBills
+      .filter(bill => new Date(bill.dueDate) > new Date())
+      .reduce((sum, bill) => sum + parseFloat(bill.amount), 0);
+
+    const netResult = currentBalance - totalDebts - futureBills;
+
+    return {
+      currentBalance,
+      totalDebts,
+      futureBills,
+      netResult,
+      monthlyIncome,
+      monthlyExpenses
+    };
+  };
+
+  const financialData = calculateFinancialData();
+  const { currentBalance, totalDebts, futureBills, netResult, monthlyIncome, monthlyExpenses } = financialData;
 
   // Status financeiro
   const getFinancialStatus = () => {
@@ -37,21 +87,51 @@ export default function Dashboard() {
 
   const financialStatus = getFinancialStatus();
 
-  // Dados para gráfico de despesas
-  const expenseCategories = [
-    { name: "Alimentação", value: 456, color: "#ff6b6b" },
-    { name: "Transporte", value: 234, color: "#4a9eff" },
-    { name: "Moradia", value: 1800, color: "#ffeb3b" },
-    { name: "Outros", value: 163.70, color: "#8b5cf6" }
-  ];
+  // Dados para gráfico de despesas (dinâmicos)
+  const expenseCategories = (() => {
+    const categoryTotals: { [key: string]: number } = {};
+    
+    mockTransactions
+      .filter(t => t.type === 'expense' && new Date(t.date).getMonth() === new Date().getMonth())
+      .forEach(t => {
+        const category = t.category;
+        categoryTotals[category] = (categoryTotals[category] || 0) + Math.abs(parseFloat(t.amount));
+      });
 
-  // Próximos vencimentos
-  const upcomingBills = [
-    { name: "Conta de Luz", amount: 189.50, days: 0, urgency: "today" },
-    { name: "Internet", amount: 89.90, days: 1, urgency: "tomorrow" },
-    { name: "Cartão Nubank", amount: 347.50, days: 3, urgency: "soon" },
-    { name: "Plano Saúde", amount: 125.00, days: 5, urgency: "normal" }
-  ];
+    const colors = ["#ff6b6b", "#4a9eff", "#ffeb3b", "#8b5cf6", "#00ff88", "#ff9500"];
+    
+    return Object.entries(categoryTotals).map(([name, value], index) => ({
+      name,
+      value,
+      color: colors[index % colors.length]
+    }));
+  })();
+
+  // Próximos vencimentos (dinâmicos)
+  const upcomingBills = (() => {
+    const today = new Date();
+    return mockBills
+      .filter(bill => new Date(bill.dueDate) >= today)
+      .sort((a, b) => new Date(a.dueDate).getTime() - new Date(b.dueDate).getTime())
+      .slice(0, 4)
+      .map(bill => {
+        const dueDate = new Date(bill.dueDate);
+        const diffTime = dueDate.getTime() - today.getTime();
+        const days = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+        
+        let urgency = "normal";
+        if (days === 0) urgency = "today";
+        else if (days === 1) urgency = "tomorrow";
+        else if (days <= 3) urgency = "soon";
+        
+        return {
+          name: bill.name,
+          amount: parseFloat(bill.amount),
+          days,
+          urgency
+        };
+      });
+  })();
 
   // Insights rotativos
   const insights = [
