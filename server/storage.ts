@@ -102,6 +102,7 @@ export class MemStorage implements IStorage {
     const transaction: Transaction = { 
       ...insertTransaction, 
       id, 
+      date: insertTransaction.date || new Date(),
       createdAt: new Date() 
     };
     this.transactions.set(id, transaction);
@@ -133,7 +134,12 @@ export class MemStorage implements IStorage {
 
   async createAccount(insertAccount: InsertAccount): Promise<Account> {
     const id = randomUUID();
-    const account: Account = { ...insertAccount, id };
+    const account: Account = { 
+      ...insertAccount, 
+      id, 
+      accountNumber: insertAccount.accountNumber || null,
+      isActive: insertAccount.isActive ?? true
+    };
     this.accounts.set(id, account);
     return account;
   }
@@ -159,7 +165,11 @@ export class MemStorage implements IStorage {
 
   async createCreditCard(insertCard: InsertCreditCard): Promise<CreditCard> {
     const id = randomUUID();
-    const card: CreditCard = { ...insertCard, id };
+    const card: CreditCard = { 
+      ...insertCard, 
+      id,
+      isActive: insertCard.isActive ?? true
+    };
     this.creditCards.set(id, card);
     return card;
   }
@@ -187,7 +197,11 @@ export class MemStorage implements IStorage {
 
   async createBill(insertBill: InsertBill): Promise<Bill> {
     const id = randomUUID();
-    const bill: Bill = { ...insertBill, id };
+    const bill: Bill = { 
+      ...insertBill, 
+      id,
+      isRecurring: insertBill.isRecurring ?? false
+    };
     this.bills.set(id, bill);
     return bill;
   }
@@ -216,6 +230,9 @@ export class MemStorage implements IStorage {
     const goal: FinancialGoal = { 
       ...insertGoal, 
       id, 
+      isActive: insertGoal.isActive ?? true,
+      currentAmount: insertGoal.currentAmount || '0',
+      deadline: insertGoal.deadline || null,
       createdAt: new Date() 
     };
     this.financialGoals.set(id, goal);
@@ -243,7 +260,11 @@ export class MemStorage implements IStorage {
 
   async createRecurringExpense(insertExpense: InsertRecurringExpense): Promise<RecurringExpense> {
     const id = randomUUID();
-    const expense: RecurringExpense = { ...insertExpense, id };
+    const expense: RecurringExpense = { 
+      ...insertExpense, 
+      id,
+      isActive: insertExpense.isActive ?? true
+    };
     this.recurringExpenses.set(id, expense);
     return expense;
   }

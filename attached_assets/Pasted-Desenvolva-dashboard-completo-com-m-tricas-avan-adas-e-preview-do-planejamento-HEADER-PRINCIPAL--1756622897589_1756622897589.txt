@@ -1,0 +1,99 @@
+Desenvolva dashboard completo com métricas avançadas e preview do planejamento:
+
+HEADER PRINCIPAL:
+- Saldo disponível: R$ 2.847,30 (toggle show/hide)
+- Indicador tendência: ↗️ +12% vs mês anterior
+- Badge notificações críticas (contador dinâmico)
+- Quick actions: Adicionar, IA Chat, Planejamento
+
+RESUMO FINANCEIRO CONSOLIDADO:
+Card principal tipo "semáforo financeiro":
+- 💰 TENHO: R$ 2.847,30 (saldo atual)
+- 🔴 DEVO: R$ 1.583,63 (dívidas + juros)
+- 🔵 A PAGAR: R$ 3.890,00 (contas futuras)
+- ✅ RESULTADO: SOBRA R$ 1.599,80 ou ⚠️ FALTA R$ X
+
+STATUS VISUAL POR SITUAÇÃO:
+- 🟢 Verde: Sobra > R$ 500 ("Situação tranquila")
+- 🟡 Amarelo: Sobra R$ 0-500 ("Atenção com gastos")
+- 🔴 Vermelho: Falta dinheiro ("Situação crítica")
+
+CARDS PRINCIPAIS (grid 2x2):
+1. RECEITAS MÊS:
+   - Valor: R$ 4.500,00
+   - Progress vs meta (se houver): 78%
+   - Variação % vs mês anterior: +5%
+   - Próximas receitas: R$ 1.200 em 5 dias
+
+2. DESPESAS MÊS:
+   - Valor: R$ 2.653,70  
+   - Progress bar vs orçamento total: 65%
+   - Categorias top 3: Alimentação (R$ 456), Transporte (R$ 234)
+   - Alerta se > 80% orçamento: "⚠️ 15% acima do planejado"
+
+3. DÍVIDAS EM ATRASO:
+   - Contador: 3 contas vencidas
+   - Valor original: R$ 536,40
+   - Juros + multa: R$ 47,23
+   - TOTAL: R$ 583,63 (vermelho)
+   - Quick action "RESOLVER AGORA"
+
+4. METAS ATIVAS:
+   - Metas em andamento: 3
+   - Progresso médio: 64%
+   - Meta prioritária: "Viagem - 40% (atrasada)"
+   - Economia necessária: R$ 890/mês
+   - Quick action "VER PLANEJAMENTO"
+
+PREVIEW PLANEJAMENTO:
+Seção expandível com insights rápidos:
+- 📊 "Projeção: saldo positivo próximos 6 meses"
+- 🎯 "Meta viagem: 2 meses atrasada, economia necessária +R$ 200/mês"
+- 🎲 "Simulação: cortando delivery, atinge meta 2 meses antes"
+- Botão "Ver Planejamento Completo"
+
+SEÇÃO ALERTAS CRÍTICOS:
+Banners dinâmicos por prioridade:
+- 🚨 "3 contas vencidas - Total: R$ 583,63" (vermelho)
+- ⚠️ "Meta viagem atrasada - Aumente economia em R$ 200/mês" (amarelo)
+- ⚠️ "Cartão no limite: 85% usado" (amarelo)
+- 💡 "Oportunidade: economize R$ 150 cancelando 3 assinaturas" (azul)
+- 🎯 "Meta emergência: 68% atingida - faltam R$ 1.600" (verde)
+
+PRÓXIMOS VENCIMENTOS (scroll horizontal):
+Cards com urgência visual:
+- HOJE: R$ 189,50 (fundo vermelho piscante)
+- AMANHÃ: R$ 89,90 (fundo laranja)
+- 3 DIAS: R$ 347,50 (fundo amarelo)
+- 5 DIAS: R$ 125,00 (fundo normal)
+
+ANÁLISE RÁPIDA:
+Donut chart gastos por categoria:
+- Top 6 categorias com % e valores
+- Comparação com mês anterior
+- Touch para drill-down detalhado
+- Alertas visuais para categorias estouradas
+
+AÇÕES RÁPIDAS:
+- "Resolver Dívidas" (vai para aba atrasados)
+- "Pagar Faturas" (vai para cartões)
+- "Ajustar Metas" (vai para planejamento)
+- "Simular Cenário" (vai para simulador)
+- "Conversar com IA" (chat assistant)
+
+INSIGHTS AUTOMÁTICOS:
+Cards rotativos com descobertas:
+- "Seus gastos com delivery aumentaram 40% este mês"
+- "Você pode economizar R$ 340 renegociando internet + celular"
+- "No ritmo atual, vai sobrar R$ 400 no fim do mês"
+- "Meta viagem: no ritmo atual, atinge em 8 meses vs 6 planejados"
+- "Simulação: cortando delivery, antecipa meta em 2 meses"
+- "Categoria transporte: gasto 23% menor que média"
+
+MÉTRICAS DE VELOCIDADE:
+- Atualização em tempo real
+- Pull-to-refresh
+- Skeleton loading elegante
+- Animações suaves
+
+Configure dashboard que dá clareza total da situação financeira + planejamento.
