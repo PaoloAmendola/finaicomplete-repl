@@ -21,8 +21,6 @@ import Bills from "@/pages/bills";
 import FixedCosts from "@/pages/fixed-costs";
 import BottomNavigation from "@/components/layout/bottom-navigation";
 import Header from "@/components/layout/header";
-import FloatingActionButton from "@/components/layout/floating-action-button";
-import AIChat from "@/components/ai-chat/ai-chat";
 import { TransactionModal } from "@/components/modals/transaction-modal";
 import { BillModal } from "@/components/modals/bill-modal";
 import { CardModal } from "@/components/modals/card-modal";
@@ -60,8 +58,6 @@ function App() {
                           <Router />
                         </main>
                         <BottomNavigation />
-                        <FloatingActionButton />
-                        <AIChat />
                         <TransactionModal />
                         <BillModal />
                         <CardModal />
