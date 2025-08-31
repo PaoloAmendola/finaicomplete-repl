@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Bell, Settings, Zap, Eye, EyeOff, TrendingUp, Plus, MessageCircle, Target } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { NotificationCenter } from "@/components/notifications/notification-system";
 
 export default function Header() {
   const [showBalance, setShowBalance] = useState(true);
@@ -41,20 +42,7 @@ export default function Header() {
             </div>
           </div>
           <div className="flex items-center space-x-2">
-            <Button 
-              variant="ghost" 
-              size="icon" 
-              className="relative"
-              data-testid="button-notifications"
-            >
-              <Bell className="w-5 h-5" />
-              <Badge 
-                variant="destructive" 
-                className="absolute -top-1 -right-1 w-5 h-5 text-xs p-0 flex items-center justify-center"
-              >
-                {criticalNotifications}
-              </Badge>
-            </Button>
+            <NotificationCenter />
             <Button 
               variant="ghost" 
               size="icon"

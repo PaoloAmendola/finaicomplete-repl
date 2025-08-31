@@ -388,7 +388,7 @@ export default function AIChat() {
     setMessages(prev => [...prev, aiMessage]);
 
     // Adicionar insights como mensagens separadas se existirem
-    if (response.insights && Array.isArray(response.insights) && response.insights.length > 0) {
+    if (response.insights && response.insights.length > 0) {
       setTimeout(() => {
         const insightMessage: Message = {
           id: (Date.now() + 1).toString(),
