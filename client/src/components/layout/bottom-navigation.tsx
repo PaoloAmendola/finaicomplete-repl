@@ -1,12 +1,12 @@
 import { useLocation } from "wouter";
-import { Home, List, Wallet, CreditCard, Target } from "lucide-react";
+import { Home, List, Wallet, CreditCard, Target, Repeat } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const navItems = [
   { path: "/", icon: Home, label: "Dashboard", testId: "nav-dashboard" },
   { path: "/transactions", icon: List, label: "Transações", testId: "nav-transactions" },
   { path: "/accounts", icon: Wallet, label: "Contas", testId: "nav-accounts" },
-  { path: "/cards", icon: CreditCard, label: "Cartões", testId: "nav-cards" },
+  { path: "/fixed-costs", icon: Repeat, label: "Custos Fixos", testId: "nav-fixed-costs" },
   { path: "/planning", icon: Target, label: "Planejamento", testId: "nav-planning" },
 ];
 

@@ -1,7 +1,7 @@
 import { 
   ArrowUpDown, CreditCard, TrendingUp, Target, ShoppingCart, Car, 
   DollarSign, AlertTriangle, Calendar, ChevronRight, Lightbulb,
-  Brain, ArrowRight, Clock, TrendingDown, Eye
+  Brain, ArrowRight, Clock, TrendingDown, Eye, Repeat
 } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -184,6 +184,59 @@ export default function Dashboard() {
             </div>
             <Button size="sm" variant="destructive" className="w-full mt-2" onClick={() => setLocation('/bills')}>
               RESOLVER AGORA
+            </Button>
+          </CardContent>
+        </Card>
+
+        {/* Custos Fixos */}
+        <Card className="border-warning/30">
+          <CardContent className="p-4">
+            <div className="flex items-center justify-between mb-3">
+              <div className="flex items-center space-x-2">
+                <Repeat className="w-5 h-5 text-warning" />
+                <h3 className="text-lg font-semibold">Custos Fixos</h3>
+              </div>
+              <Badge variant="outline" className="text-warning border-warning">
+                R$ 3.412,80/mês
+              </Badge>
+            </div>
+            
+            <div className="space-y-2 mb-3">
+              <div className="flex justify-between text-sm">
+                <span className="text-muted-foreground">🏠 Essenciais</span>
+                <span className="font-medium">R$ 2.147,30</span>
+              </div>
+              <div className="flex justify-between text-sm">
+                <span className="text-muted-foreground">📱 Assinaturas</span>
+                <span className="font-medium">R$ 205,60</span>
+              </div>
+              <div className="flex justify-between text-sm">
+                <span className="text-muted-foreground">🔧 Serviços</span>
+                <span className="font-medium">R$ 845,60</span>
+              </div>
+            </div>
+            
+            <div className="bg-warning/10 rounded-lg p-3 mb-3">
+              <div className="flex items-center justify-between mb-2">
+                <span className="text-sm font-medium">% da Renda Comprometida</span>
+                <span className="text-lg font-bold text-warning">75.8%</span>
+              </div>
+              <div className="w-full bg-muted rounded-full h-2">
+                <div className="bg-warning h-2 rounded-full" style={{ width: '75.8%' }}></div>
+              </div>
+              <p className="text-xs text-muted-foreground mt-1">
+                Acima da média brasileira (65%)
+              </p>
+            </div>
+            
+            <div className="bg-success/10 rounded-lg p-2 mb-3">
+              <p className="text-sm text-success font-medium">
+                💡 Economia potencial: R$ 125,80/mês
+              </p>
+            </div>
+            
+            <Button size="sm" variant="outline" className="w-full" onClick={() => setLocation('/fixed-costs')}>
+              GERENCIAR CUSTOS FIXOS
             </Button>
           </CardContent>
         </Card>

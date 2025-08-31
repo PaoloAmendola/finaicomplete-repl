@@ -10,6 +10,7 @@ import Accounts from "@/pages/accounts";
 import Cards from "@/pages/cards";
 import Planning from "@/pages/planning";
 import Bills from "@/pages/bills";
+import FixedCosts from "@/pages/fixed-costs";
 import BottomNavigation from "@/components/layout/bottom-navigation";
 import Header from "@/components/layout/header";
 import FloatingActionButton from "@/components/layout/floating-action-button";
@@ -23,6 +24,7 @@ function Router() {
       <Route path="/cards" component={Cards} />
       <Route path="/planning" component={Planning} />
       <Route path="/bills" component={Bills} />
+      <Route path="/fixed-costs" component={FixedCosts} />
       <Route component={NotFound} />
     </Switch>
   );
