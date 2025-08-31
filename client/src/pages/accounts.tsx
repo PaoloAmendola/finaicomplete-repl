@@ -1,9 +1,12 @@
 import { Building, PiggyBank, Zap, Wifi, CheckCircle, Repeat } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { mockAccounts, mockBills, mockRecurringExpenses } from "@/data/mock-data";
+import { useLocation } from "wouter";
 
 export default function Accounts() {
+  const [, setLocation] = useLocation();
   const getAccountIcon = (type: string) => {
     if (type === "savings") return PiggyBank;
     return Building;
@@ -80,9 +83,19 @@ export default function Accounts() {
         <CardContent className="p-4">
           <div className="flex justify-between items-center mb-4">
             <h3 className="text-lg font-semibold">Contas a Pagar</h3>
-            <Badge variant="destructive" data-testid="pending-bills-count">
-              {pendingBills} vencendo
-            </Badge>
+            <div className="flex items-center space-x-2">
+              <Badge variant="destructive" data-testid="pending-bills-count">
+                {pendingBills} vencendo
+              </Badge>
+              <Button 
+                variant="link" 
+                className="text-primary text-sm font-medium"
+                onClick={() => setLocation('/bills')}
+                data-testid="button-view-all-bills"
+              >
+                Ver todas
+              </Button>
+            </div>
           </div>
           <div className="space-y-3">
             {mockBills.map((bill) => {

@@ -182,7 +182,7 @@ export default function Dashboard() {
                 TOTAL: R$ 583,63
               </p>
             </div>
-            <Button size="sm" variant="destructive" className="w-full mt-2">
+            <Button size="sm" variant="destructive" className="w-full mt-2" onClick={() => setLocation('/bills')}>
               RESOLVER AGORA
             </Button>
           </CardContent>

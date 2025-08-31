@@ -580,78 +580,151 @@ export const mockCreditCards: CreditCard[] = [
 ];
 
 export const mockBills: Bill[] = [
+  // Contas vencidas (para testar cálculo de juros)
   {
     id: "1",
     name: "Conta de Luz - Enel",
     amount: "189.50",
-    dueDate: new Date("2024-11-15"),
+    dueDate: new Date("2024-11-05"), // 7 dias atrás
     category: "Utilities",
-    status: "pending",
+    status: "overdue",
     isRecurring: true,
   },
   {
     id: "2",
-    name: "Internet - Vivo Fibra",
-    amount: "129.90",
-    dueDate: new Date("2024-11-20"),
-    category: "Utilities",
-    status: "pending",
+    name: "Cartão de Crédito Nubank",
+    amount: "347.50",
+    dueDate: new Date("2024-11-01"), // 11 dias atrás
+    category: "Cartão",
+    status: "overdue",
     isRecurring: true,
   },
   {
     id: "3",
-    name: "Aluguel - Apartamento",
-    amount: "1800.00",
-    dueDate: new Date("2024-11-05"),
-    category: "Moradia",
-    status: "paid",
+    name: "Financiamento Carro - Santander",
+    amount: "589.60",
+    dueDate: new Date("2024-10-28"), // 15 dias atrás
+    category: "Financiamento",
+    status: "overdue",
     isRecurring: true,
   },
+  
+  // Contas que vencem hoje
   {
     id: "4",
-    name: "Seguro do Carro - Porto Seguro",
-    amount: "245.80",
-    dueDate: new Date("2024-11-18"),
-    category: "Seguros",
+    name: "Internet - Vivo Fibra",
+    amount: "89.90",
+    dueDate: new Date(), // Hoje
+    category: "Utilities", 
     status: "pending",
     isRecurring: true,
   },
+  
+  // Contas programadas (futuras)
   {
     id: "5",
     name: "Plano de Saúde - Unimed",
     amount: "380.00",
-    dueDate: new Date("2024-11-25"),
+    dueDate: new Date("2024-11-20"), // 8 dias
     category: "Saúde",
     status: "pending",
     isRecurring: true,
   },
   {
     id: "6",
-    name: "Financiamento Imóvel - Caixa",
-    amount: "1250.00",
-    dueDate: new Date("2024-11-12"),
-    category: "Financiamento",
-    status: "overdue",
+    name: "Aluguel - Apartamento",
+    amount: "1800.00",
+    dueDate: new Date("2024-11-25"), // 13 dias
+    category: "Moradia",
+    status: "pending",
     isRecurring: true,
   },
   {
     id: "7",
     name: "Conta de Água - Sabesp",
     amount: "67.90",
-    dueDate: new Date("2024-11-22"),
+    dueDate: new Date("2024-11-22"), // 10 dias
     category: "Utilities",
     status: "pending",
     isRecurring: true,
   },
   {
     id: "8",
-    name: "Conta de Gás - Ultragaz",
-    amount: "89.90",
-    dueDate: new Date("2024-11-28"),
-    category: "Utilities",
+    name: "Seguro do Carro - Porto Seguro",
+    amount: "245.80",
+    dueDate: new Date("2024-12-05"), // 23 dias
+    category: "Seguros",
     status: "pending",
     isRecurring: true,
   },
+  
+  // Contas pagas
+  {
+    id: "9",
+    name: "Conta de Gás - Ultragaz",
+    amount: "89.90",
+    dueDate: new Date("2024-11-10"),
+    category: "Utilities",
+    status: "paid",
+    isRecurring: true,
+    // Poderia ter paidDate: new Date("2024-11-08") para indicar pagamento antecipado
+  },
+  {
+    id: "10",
+    name: "Netflix",
+    amount: "45.90",
+    dueDate: new Date("2024-11-08"),
+    category: "Assinaturas",
+    status: "paid",
+    isRecurring: true,
+  },
+  {
+    id: "11",
+    name: "Spotify Premium",
+    amount: "21.90",
+    dueDate: new Date("2024-11-15"),
+    category: "Assinaturas",
+    status: "paid",
+    isRecurring: true,
+  },
+  
+  // Mais contas futuras para timeline
+  {
+    id: "12",
+    name: "Condomínio",
+    amount: "450.00",
+    dueDate: new Date("2024-12-01"),
+    category: "Moradia",
+    status: "pending",
+    isRecurring: true,
+  },
+  {
+    id: "13",
+    name: "IPVA 2025",
+    amount: "890.45",
+    dueDate: new Date("2024-12-10"),
+    category: "Impostos",
+    status: "pending",
+    isRecurring: false,
+  },
+  {
+    id: "14",
+    name: "Academia - Smart Fit",
+    amount: "89.90",
+    dueDate: new Date("2024-12-15"),
+    category: "Saúde",
+    status: "pending",
+    isRecurring: true,
+  },
+  {
+    id: "15",
+    name: "Dentista - Consulta",
+    amount: "180.00",
+    dueDate: new Date("2024-11-30"),
+    category: "Saúde",
+    status: "pending",
+    isRecurring: false,
+  }
 ];
 
 export const mockFinancialGoals: FinancialGoal[] = [
