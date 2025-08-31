@@ -13,6 +13,7 @@ import { useToast } from "@/hooks/use-toast";
 import { PieChart, Pie, Cell, ResponsiveContainer } from 'recharts';
 import { mockTransactions, mockFinancialGoals, mockBills } from "@/data/mock-data";
 import { useLocation } from "wouter";
+import AIChat from "@/components/ai-chat/ai-chat";
 
 export default function Dashboard() {
   const { toast } = useToast();
@@ -62,10 +63,29 @@ export default function Dashboard() {
   ];
 
   const handleQuickAction = (action: string) => {
-    toast({
-      title: `${action} selecionado`,
-      description: "Funcionalidade em desenvolvimento",
-    });
+    switch (action) {
+      case 'resolver-dividas':
+        setLocation('/bills');
+        break;
+      case 'pagar-faturas':
+        setLocation('/bills');
+        break;
+      case 'conversar-ia':
+        // O AI Chat já tem seu próprio botão flutuante que aparece quando necessário
+        toast({
+          title: "Assistente IA",
+          description: "Clique no botão de chat que aparecerá no canto inferior direito!",
+        });
+        break;
+      case 'ajustar-metas':
+        setLocation('/planning');
+        break;
+      default:
+        toast({
+          title: `${action} selecionado`,
+          description: "Funcionalidade em desenvolvimento",
+        });
+    }
   };
 
   const getBillUrgencyStyle = (urgency: string) => {
@@ -408,19 +428,39 @@ export default function Dashboard() {
 
       {/* Ações Rápidas */}
       <div className="grid grid-cols-2 gap-3">
-        <Button variant="outline" className="flex items-center justify-between p-4 h-auto">
+        <Button 
+          variant="outline" 
+          className="flex items-center justify-between p-4 h-auto"
+          onClick={() => handleQuickAction('resolver-dividas')}
+          data-testid="resolver-dividas-button"
+        >
           <span>Resolver Dívidas</span>
           <ArrowRight className="w-4 h-4" />
         </Button>
-        <Button variant="outline" className="flex items-center justify-between p-4 h-auto">
+        <Button 
+          variant="outline" 
+          className="flex items-center justify-between p-4 h-auto"
+          onClick={() => handleQuickAction('pagar-faturas')}
+          data-testid="pagar-faturas-button"
+        >
           <span>Pagar Faturas</span>
           <ArrowRight className="w-4 h-4" />
         </Button>
-        <Button variant="outline" className="flex items-center justify-between p-4 h-auto" onClick={() => setLocation('/planning')}>
+        <Button 
+          variant="outline" 
+          className="flex items-center justify-between p-4 h-auto" 
+          onClick={() => handleQuickAction('ajustar-metas')}
+          data-testid="ajustar-metas-button"
+        >
           <span>Ajustar Metas</span>
           <ArrowRight className="w-4 h-4" />
         </Button>
-        <Button variant="outline" className="flex items-center justify-between p-4 h-auto">
+        <Button 
+          variant="outline" 
+          className="flex items-center justify-between p-4 h-auto"
+          onClick={() => handleQuickAction('conversar-ia')}
+          data-testid="conversar-ia-button"
+        >
           <span>Conversar com IA</span>
           <Brain className="w-4 h-4" />
         </Button>
@@ -450,6 +490,9 @@ export default function Dashboard() {
           </div>
         </CardContent>
       </Card>
+
+      {/* AI Chat Component - Renderizado condicionalmente */}
+      <AIChat />
     </div>
   );
 }
