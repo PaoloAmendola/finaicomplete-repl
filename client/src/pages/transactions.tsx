@@ -1,19 +1,81 @@
-import { useState } from "react";
-import { Search, ShoppingCart, TrendingUp, Car, Coffee, ChevronLeft } from "lucide-react";
+import { useState, useEffect, useMemo, useCallback } from "react";
+import { 
+  Search, ShoppingCart, TrendingUp, Car, Coffee, ChevronLeft, Filter, 
+  SlidersHorizontal, ArrowUpDown, Calendar, CreditCard, DollarSign,
+  Edit2, Copy, Trash2, Archive, ChevronDown, ChevronUp, X, Check,
+  Clock, MapPin, Tag, Hash, Loader2, RefreshCw
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Card, CardContent } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Slider } from "@/components/ui/slider";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Separator } from "@/components/ui/separator";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { useToast } from "@/hooks/use-toast";
 import { mockTransactions } from "@/data/mock-data";
 
-export default function Transactions() {
-  const [selectedFilter, setSelectedFilter] = useState("all");
-  const [searchTerm, setSearchTerm] = useState("");
+interface FilterState {
+  period: string;
+  categories: string[];
+  minAmount: number;
+  maxAmount: number;
+  types: string[];
+  status: string[];
+  paymentMethods: string[];
+}
 
-  const filters = [
-    { id: "all", label: "Todos" },
-    { id: "income", label: "Receitas" },
-    { id: "expense", label: "Despesas" },
+export default function Transactions() {
+  const { toast } = useToast();
+  const [searchTerm, setSearchTerm] = useState("");
+  const [sortBy, setSortBy] = useState("date");
+  const [sortOrder, setSortOrder] = useState<"asc" | "desc">("desc");
+  const [showFilters, setShowFilters] = useState(false);
+  const [groupBy, setGroupBy] = useState<"date" | "category">("date");
+  const [collapsedGroups, setCollapsedGroups] = useState<Set<string>>(new Set());
+  const [searchHistory, setSearchHistory] = useState<string[]>([]);
+  const [isLoading, setIsLoading] = useState(false);
+  const [isRefreshing, setIsRefreshing] = useState(false);
+  const [page, setPage] = useState(1);
+  const [hasMore, setHasMore] = useState(true);
+  const ITEMS_PER_PAGE = 20;
+  
+  const [filters, setFilters] = useState<FilterState>({
+    period: "all",
+    categories: [],
+    minAmount: 0,
+    maxAmount: 10000,
+    types: [],
+    status: [],
+    paymentMethods: []
+  });
+
+  const periodPresets = [
+    { id: "today", label: "Hoje" },
+    { id: "week", label: "Esta semana" },
     { id: "month", label: "Este mês" },
+    { id: "quarter", label: "Trimestre" },
+    { id: "all", label: "Todos" }
+  ];
+
+  const categories = [
+    { id: "Alimentação", label: "Alimentação", icon: "🍽️" },
+    { id: "Transporte", label: "Transporte", icon: "🚗" },
+    { id: "Moradia", label: "Moradia", icon: "🏠" },
+    { id: "Saúde", label: "Saúde", icon: "⚕️" },
+    { id: "Entretenimento", label: "Entretenimento", icon: "🎬" },
+    { id: "Compras", label: "Compras", icon: "🛍️" },
+    { id: "Educação", label: "Educação", icon: "📚" },
+    { id: "Salário", label: "Salário", icon: "💰" }
+  ];
+
+  const amountPresets = [
+    { label: "Até R$ 50", min: 0, max: 50 },
+    { label: "R$ 50-200", min: 50, max: 200 },
+    { label: "R$ 200+", min: 200, max: 10000 }
   ];
 
   const getTransactionIcon = (category: string) => {
@@ -31,31 +93,105 @@ export default function Transactions() {
     return type === "income" ? "bg-success/20" : "bg-danger/20";
   };
 
-  const filteredTransactions = mockTransactions.filter((transaction) => {
-    const matchesSearch = transaction.description.toLowerCase().includes(searchTerm.toLowerCase());
-    const matchesFilter = selectedFilter === "all" || 
-                         (selectedFilter === "income" && transaction.type === "income") ||
-                         (selectedFilter === "expense" && transaction.type === "expense") ||
-                         (selectedFilter === "month" && new Date(transaction.date).getMonth() === new Date().getMonth());
-    return matchesSearch && matchesFilter;
-  });
+  const filteredAndSortedTransactions = useMemo(() => {
+    let filtered = mockTransactions.filter((transaction) => {
+      // Search filter
+      const matchesSearch = transaction.description.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                           transaction.category.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                           transaction.account.toLowerCase().includes(searchTerm.toLowerCase());
+      
+      // Period filter
+      let matchesPeriod = true;
+      if (filters.period !== "all") {
+        const transactionDate = new Date(transaction.date);
+        const now = new Date();
+        
+        switch (filters.period) {
+          case "today":
+            matchesPeriod = transactionDate.toDateString() === now.toDateString();
+            break;
+          case "week":
+            const weekAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+            matchesPeriod = transactionDate >= weekAgo;
+            break;
+          case "month":
+            matchesPeriod = transactionDate.getMonth() === now.getMonth() && 
+                           transactionDate.getFullYear() === now.getFullYear();
+            break;
+          case "quarter":
+            const quarterAgo = new Date(now.getTime() - 90 * 24 * 60 * 60 * 1000);
+            matchesPeriod = transactionDate >= quarterAgo;
+            break;
+        }
+      }
 
-  const groupTransactionsByDate = (transactions: typeof mockTransactions) => {
+      // Category filter
+      const matchesCategory = filters.categories.length === 0 || 
+                             filters.categories.includes(transaction.category);
+
+      // Amount filter
+      const amount = Math.abs(parseFloat(transaction.amount));
+      const matchesAmount = amount >= filters.minAmount && amount <= filters.maxAmount;
+
+      // Type filter
+      const matchesType = filters.types.length === 0 || filters.types.includes(transaction.type);
+
+      return matchesSearch && matchesPeriod && matchesCategory && matchesAmount && matchesType;
+    });
+
+    // Sort
+    filtered.sort((a, b) => {
+      let comparison = 0;
+      
+      switch (sortBy) {
+        case "date":
+          comparison = new Date(a.date).getTime() - new Date(b.date).getTime();
+          break;
+        case "amount":
+          comparison = Math.abs(parseFloat(a.amount)) - Math.abs(parseFloat(b.amount));
+          break;
+        case "category":
+          comparison = a.category.localeCompare(b.category);
+          break;
+        case "description":
+          comparison = a.description.localeCompare(b.description);
+          break;
+      }
+      
+      return sortOrder === "asc" ? comparison : -comparison;
+    });
+
+    return filtered;
+  }, [searchTerm, filters, sortBy, sortOrder]);
+
+  const groupedTransactions = useMemo(() => {
     const groups: { [key: string]: typeof mockTransactions } = {};
     
-    transactions.forEach((transaction) => {
-      const date = new Date(transaction.date);
-      const today = new Date();
-      const yesterday = new Date(today);
-      yesterday.setDate(yesterday.getDate() - 1);
-      
+    filteredAndSortedTransactions.forEach((transaction) => {
       let key;
-      if (date.toDateString() === today.toDateString()) {
-        key = "Hoje";
-      } else if (date.toDateString() === yesterday.toDateString()) {
-        key = "Ontem";
+      
+      if (groupBy === "date") {
+        const date = new Date(transaction.date);
+        const today = new Date();
+        const yesterday = new Date(today);
+        yesterday.setDate(yesterday.getDate() - 1);
+        
+        if (date.toDateString() === today.toDateString()) {
+          key = "Hoje";
+        } else if (date.toDateString() === yesterday.toDateString()) {
+          key = "Ontem";
+        } else {
+          const daysDiff = Math.floor((today.getTime() - date.getTime()) / (1000 * 60 * 60 * 24));
+          if (daysDiff <= 7) {
+            key = "Esta semana";
+          } else if (daysDiff <= 30) {
+            key = "Este mês";
+          } else {
+            key = date.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
+          }
+        }
       } else {
-        key = date.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' });
+        key = transaction.category;
       }
       
       if (!groups[key]) groups[key] = [];
@@ -63,95 +199,597 @@ export default function Transactions() {
     });
     
     return groups;
+  }, [filteredAndSortedTransactions, groupBy]);
+
+  const getGroupTotal = (transactions: typeof mockTransactions) => {
+    return transactions.reduce((sum, t) => {
+      const amount = parseFloat(t.amount);
+      return t.type === "income" ? sum + amount : sum - Math.abs(amount);
+    }, 0);
   };
 
-  const groupedTransactions = groupTransactionsByDate(filteredTransactions);
+  const handleSearch = (value: string) => {
+    setSearchTerm(value);
+    if (value && !searchHistory.includes(value)) {
+      setSearchHistory(prev => [value, ...prev.slice(0, 4)]);
+    }
+  };
 
-  return (
-    <div className="p-4 space-y-4">
-      {/* Filters */}
-      <div className="flex space-x-2 overflow-x-auto pb-2">
-        {filters.map((filter) => (
-          <Button
-            key={filter.id}
-            variant={selectedFilter === filter.id ? "default" : "secondary"}
-            size="sm"
-            onClick={() => setSelectedFilter(filter.id)}
-            className="flex-shrink-0"
-            data-testid={`filter-${filter.id}`}
-          >
-            {filter.label}
-          </Button>
-        ))}
-      </div>
+  const handleSwipeAction = (transactionId: string, action: "edit" | "duplicate" | "delete" | "archive") => {
+    toast({
+      title: `${action} transação`,
+      description: `Transação ${transactionId} - ${action} (em desenvolvimento)`
+    });
+  };
 
-      {/* Search */}
-      <div className="relative">
-        <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-        <Input
-          type="text"
-          placeholder="Buscar transações..."
-          value={searchTerm}
-          onChange={(e) => setSearchTerm(e.target.value)}
-          className="pl-10"
-          data-testid="input-search-transactions"
-        />
-      </div>
+  const handleRefresh = useCallback(async () => {
+    setIsRefreshing(true);
+    // Simular delay de refresh
+    await new Promise(resolve => setTimeout(resolve, 1000));
+    setPage(1);
+    setHasMore(true);
+    setIsRefreshing(false);
+    toast({
+      title: "Transações atualizadas",
+      description: "Lista de transações foi atualizada com sucesso"
+    });
+  }, [toast]);
 
-      {/* Transactions List */}
-      <div className="space-y-4">
-        {Object.entries(groupedTransactions).map(([date, transactions]) => (
-          <div key={date}>
-            <h4 className="text-sm font-semibold text-muted-foreground mb-2" data-testid={`date-group-${date}`}>
-              {date}
-            </h4>
-            <div className="space-y-2">
-              {transactions.map((transaction) => {
-                const Icon = getTransactionIcon(transaction.category);
-                return (
-                  <Card key={transaction.id} className="transaction-item">
-                    <CardContent className="p-4">
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-center space-x-3 flex-1">
-                          <div className={`w-12 h-12 ${getTransactionBgColor(transaction.type)} rounded-full flex items-center justify-center`}>
-                            <Icon className={`w-6 h-6 ${getTransactionColor(transaction.type)}`} />
-                          </div>
-                          <div className="flex-1 min-w-0">
-                            <p className="font-medium truncate" data-testid={`transaction-description-${transaction.id}`}>
-                              {transaction.description}
-                            </p>
-                            <p className="text-sm text-muted-foreground">
-                              {transaction.category} • {new Date(transaction.date).toLocaleTimeString('pt-BR', {
-                                hour: '2-digit',
-                                minute: '2-digit'
-                              })}
-                            </p>
-                          </div>
-                        </div>
-                        <div className="text-right">
-                          <p className={`font-semibold ${getTransactionColor(transaction.type)}`} data-testid={`transaction-amount-${transaction.id}`}>
-                            {transaction.type === 'income' ? '+' : '-'}R$ {Math.abs(parseFloat(transaction.amount)).toFixed(2)}
-                          </p>
-                          <p className="text-xs text-muted-foreground">{transaction.account}</p>
-                        </div>
-                        <div className="ml-2">
-                          <ChevronLeft className="w-4 h-4 text-muted-foreground" />
-                        </div>
-                      </div>
-                    </CardContent>
-                  </Card>
-                );
-              })}
+  const handleLoadMore = useCallback(async () => {
+    if (isLoading || !hasMore) return;
+    
+    setIsLoading(true);
+    // Simular delay de carregamento
+    await new Promise(resolve => setTimeout(resolve, 800));
+    
+    const newPage = page + 1;
+    setPage(newPage);
+    
+    // Simular fim de dados após algumas páginas
+    if (newPage >= 3) {
+      setHasMore(false);
+    }
+    
+    setIsLoading(false);
+  }, [isLoading, hasMore, page]);
+
+  // Skeleton Component
+  const TransactionSkeleton = () => (
+    <Card className="transaction-item">
+      <CardContent className="p-4">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center space-x-3 flex-1">
+            <div className="w-12 h-12 bg-muted rounded-full animate-pulse" />
+            <div className="flex-1 space-y-2">
+              <div className="h-4 bg-muted rounded animate-pulse w-3/4" />
+              <div className="h-3 bg-muted rounded animate-pulse w-1/2" />
+              <div className="h-3 bg-muted rounded animate-pulse w-2/3" />
             </div>
           </div>
-        ))}
+          <div className="text-right space-y-2">
+            <div className="h-5 bg-muted rounded animate-pulse w-20" />
+          </div>
+        </div>
+      </CardContent>
+    </Card>
+  );
+
+  const toggleGroup = (groupKey: string) => {
+    const newCollapsed = new Set(collapsedGroups);
+    if (newCollapsed.has(groupKey)) {
+      newCollapsed.delete(groupKey);
+    } else {
+      newCollapsed.add(groupKey);
+    }
+    setCollapsedGroups(newCollapsed);
+  };
+
+  const activeFiltersCount = 
+    (filters.categories.length > 0 ? 1 : 0) +
+    (filters.types.length > 0 ? 1 : 0) +
+    (filters.period !== "all" ? 1 : 0) +
+    (filters.minAmount > 0 || filters.maxAmount < 10000 ? 1 : 0);
+
+  return (
+    <div className="flex flex-col h-full">
+      {/* Header Inteligente */}
+      <div className="p-4 bg-background border-b space-y-4">
+        {/* Resumo do Período */}
+        <div className="flex items-center justify-between">
+          <div>
+            <h2 className="text-lg font-semibold" data-testid="transactions-title">Transações</h2>
+            <p className="text-sm text-muted-foreground" data-testid="transactions-summary">
+              {filteredAndSortedTransactions.length} transações • 
+              {groupBy === "date" ? " Agrupado por data" : " Agrupado por categoria"}
+            </p>
+          </div>
+          <div className="flex items-center space-x-2">
+            <Dialog open={showFilters} onOpenChange={setShowFilters}>
+              <DialogTrigger asChild>
+                <Button variant="outline" size="sm" className="relative">
+                  <Filter className="w-4 h-4" />
+                  {activeFiltersCount > 0 && (
+                    <Badge variant="destructive" className="absolute -top-2 -right-2 w-5 h-5 text-xs p-0 flex items-center justify-center">
+                      {activeFiltersCount}
+                    </Badge>
+                  )}
+                </Button>
+              </DialogTrigger>
+              <DialogContent className="max-w-md max-h-[80vh]">
+                <DialogHeader>
+                  <DialogTitle>Filtros Avançados</DialogTitle>
+                </DialogHeader>
+                <ScrollArea className="max-h-[60vh]">
+                  <div className="space-y-6 p-1">
+                    {/* Período */}
+                    <div>
+                      <h4 className="font-medium mb-3">Período</h4>
+                      <div className="grid grid-cols-2 gap-2">
+                        {periodPresets.map((preset) => (
+                          <Button
+                            key={preset.id}
+                            variant={filters.period === preset.id ? "default" : "outline"}
+                            size="sm"
+                            onClick={() => setFilters(prev => ({ ...prev, period: preset.id }))}
+                            data-testid={`period-filter-${preset.id}`}
+                          >
+                            {preset.label}
+                          </Button>
+                        ))}
+                      </div>
+                    </div>
+
+                    <Separator />
+
+                    {/* Categorias */}
+                    <div>
+                      <div className="flex items-center justify-between mb-3">
+                        <h4 className="font-medium">Categorias</h4>
+                        <div className="flex space-x-2">
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => setFilters(prev => ({ ...prev, categories: categories.map(c => c.id) }))}
+                          >
+                            Todas
+                          </Button>
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => setFilters(prev => ({ ...prev, categories: [] }))}
+                          >
+                            Limpar
+                          </Button>
+                        </div>
+                      </div>
+                      <div className="grid grid-cols-2 gap-2">
+                        {categories.map((category) => (
+                          <div key={category.id} className="flex items-center space-x-2">
+                            <Checkbox
+                              id={category.id}
+                              checked={filters.categories.includes(category.id)}
+                              onCheckedChange={(checked) => {
+                                if (checked) {
+                                  setFilters(prev => ({ 
+                                    ...prev, 
+                                    categories: [...prev.categories, category.id] 
+                                  }));
+                                } else {
+                                  setFilters(prev => ({ 
+                                    ...prev, 
+                                    categories: prev.categories.filter(c => c !== category.id) 
+                                  }));
+                                }
+                              }}
+                            />
+                            <label htmlFor={category.id} className="text-sm flex items-center space-x-1">
+                              <span>{category.icon}</span>
+                              <span>{category.label}</span>
+                            </label>
+                          </div>
+                        ))}
+                      </div>
+                      {filters.categories.length > 0 && (
+                        <p className="text-xs text-muted-foreground mt-2">
+                          {filters.categories.length} categoria(s) selecionada(s)
+                        </p>
+                      )}
+                    </div>
+
+                    <Separator />
+
+                    {/* Valores */}
+                    <div>
+                      <h4 className="font-medium mb-3">Faixa de Valores</h4>
+                      <div className="space-y-4">
+                        <div className="grid grid-cols-3 gap-2">
+                          {amountPresets.map((preset, index) => (
+                            <Button
+                              key={index}
+                              variant="outline"
+                              size="sm"
+                              onClick={() => setFilters(prev => ({ 
+                                ...prev, 
+                                minAmount: preset.min, 
+                                maxAmount: preset.max 
+                              }))}
+                            >
+                              {preset.label}
+                            </Button>
+                          ))}
+                        </div>
+                        <div className="space-y-2">
+                          <div className="flex justify-between text-sm">
+                            <span>R$ {filters.minAmount}</span>
+                            <span>R$ {filters.maxAmount}</span>
+                          </div>
+                          <Slider
+                            value={[filters.minAmount, filters.maxAmount]}
+                            onValueChange={(values) => setFilters(prev => ({ 
+                              ...prev, 
+                              minAmount: values[0], 
+                              maxAmount: values[1] 
+                            }))}
+                            min={0}
+                            max={10000}
+                            step={50}
+                            className="w-full"
+                          />
+                        </div>
+                      </div>
+                    </div>
+
+                    <Separator />
+
+                    {/* Tipos */}
+                    <div>
+                      <h4 className="font-medium mb-3">Tipos de Transação</h4>
+                      <div className="space-y-2">
+                        {[
+                          { id: "income", label: "Receitas", color: "text-success" },
+                          { id: "expense", label: "Despesas", color: "text-danger" }
+                        ].map((type) => (
+                          <div key={type.id} className="flex items-center space-x-2">
+                            <Checkbox
+                              id={type.id}
+                              checked={filters.types.includes(type.id)}
+                              onCheckedChange={(checked) => {
+                                if (checked) {
+                                  setFilters(prev => ({ 
+                                    ...prev, 
+                                    types: [...prev.types, type.id] 
+                                  }));
+                                } else {
+                                  setFilters(prev => ({ 
+                                    ...prev, 
+                                    types: prev.types.filter(t => t !== type.id) 
+                                  }));
+                                }
+                              }}
+                            />
+                            <label htmlFor={type.id} className={`text-sm ${type.color}`}>
+                              {type.label}
+                            </label>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                </ScrollArea>
+                <div className="flex justify-between pt-4 border-t">
+                  <Button
+                    variant="outline"
+                    onClick={() => {
+                      setFilters({
+                        period: "all",
+                        categories: [],
+                        minAmount: 0,
+                        maxAmount: 10000,
+                        types: [],
+                        status: [],
+                        paymentMethods: []
+                      });
+                    }}
+                  >
+                    Limpar Filtros
+                  </Button>
+                  <Button onClick={() => setShowFilters(false)}>
+                    Aplicar
+                  </Button>
+                </div>
+              </DialogContent>
+            </Dialog>
+            
+            <Select value={sortBy} onValueChange={setSortBy}>
+              <SelectTrigger className="w-32">
+                <ArrowUpDown className="w-4 h-4" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="date">Data</SelectItem>
+                <SelectItem value="amount">Valor</SelectItem>
+                <SelectItem value="category">Categoria</SelectItem>
+                <SelectItem value="description">Descrição</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+        </div>
+
+        {/* Filtros Ativos (Chips) */}
+        {activeFiltersCount > 0 && (
+          <div className="flex flex-wrap gap-2">
+            {filters.period !== "all" && (
+              <Badge variant="secondary" className="flex items-center space-x-1">
+                <Calendar className="w-3 h-3" />
+                <span>{periodPresets.find(p => p.id === filters.period)?.label}</span>
+                <X 
+                  className="w-3 h-3 cursor-pointer" 
+                  onClick={() => setFilters(prev => ({ ...prev, period: "all" }))}
+                />
+              </Badge>
+            )}
+            {filters.categories.map(category => (
+              <Badge key={category} variant="secondary" className="flex items-center space-x-1">
+                <Tag className="w-3 h-3" />
+                <span>{category}</span>
+                <X 
+                  className="w-3 h-3 cursor-pointer" 
+                  onClick={() => setFilters(prev => ({ 
+                    ...prev, 
+                    categories: prev.categories.filter(c => c !== category) 
+                  }))}
+                />
+              </Badge>
+            ))}
+            {filters.types.map(type => (
+              <Badge key={type} variant="secondary" className="flex items-center space-x-1">
+                <DollarSign className="w-3 h-3" />
+                <span>{type === "income" ? "Receitas" : "Despesas"}</span>
+                <X 
+                  className="w-3 h-3 cursor-pointer" 
+                  onClick={() => setFilters(prev => ({ 
+                    ...prev, 
+                    types: prev.types.filter(t => t !== type) 
+                  }))}
+                />
+              </Badge>
+            ))}
+          </div>
+        )}
+
+        {/* Busca Inteligente */}
+        <div className="relative">
+          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+          <Input
+            type="text"
+            placeholder="Buscar por descrição, categoria ou conta..."
+            value={searchTerm}
+            onChange={(e) => handleSearch(e.target.value)}
+            className="pl-10"
+            data-testid="input-search-transactions"
+          />
+          {searchHistory.length > 0 && searchTerm === "" && (
+            <div className="absolute top-full left-0 right-0 bg-background border rounded-md mt-1 z-10">
+              <div className="p-2 border-b">
+                <p className="text-xs text-muted-foreground">Buscas recentes</p>
+              </div>
+              {searchHistory.map((term, index) => (
+                <div
+                  key={index}
+                  className="p-2 hover:bg-muted cursor-pointer text-sm"
+                  onClick={() => setSearchTerm(term)}
+                >
+                  <Clock className="w-3 h-3 inline mr-2" />
+                  {term}
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+
+        {/* Controles de Agrupamento */}
+        <div className="flex items-center justify-between">
+          <Select value={groupBy} onValueChange={(value: "date" | "category") => setGroupBy(value)}>
+            <SelectTrigger className="w-48">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="date">Agrupar por Data</SelectItem>
+              <SelectItem value="category">Agrupar por Categoria</SelectItem>
+            </SelectContent>
+          </Select>
+          
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => setSortOrder(prev => prev === "asc" ? "desc" : "asc")}
+            data-testid="toggle-sort-order"
+          >
+            {sortOrder === "asc" ? "↑" : "↓"} {sortOrder === "asc" ? "Crescente" : "Decrescente"}
+          </Button>
+        </div>
       </div>
 
-      {filteredTransactions.length === 0 && (
-        <div className="text-center py-8">
-          <p className="text-muted-foreground">Nenhuma transação encontrada</p>
+      {/* Lista de Transações */}
+      <div className="flex-1 overflow-auto p-4 space-y-4">
+        {/* Pull to Refresh */}
+        <div className="flex justify-center mb-4">
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={handleRefresh}
+            disabled={isRefreshing}
+            className="flex items-center space-x-2"
+            data-testid="refresh-transactions"
+          >
+            <RefreshCw className={`w-4 h-4 ${isRefreshing ? 'animate-spin' : ''}`} />
+            <span>{isRefreshing ? 'Atualizando...' : 'Atualizar transações'}</span>
+          </Button>
         </div>
-      )}
+        {Object.entries(groupedTransactions).map(([groupKey, transactions]) => {
+          const isCollapsed = collapsedGroups.has(groupKey);
+          const groupTotal = getGroupTotal(transactions);
+          
+          return (
+            <div key={groupKey} className="space-y-2">
+              {/* Group Header */}
+              <div 
+                className="flex items-center justify-between p-3 bg-muted rounded-lg cursor-pointer"
+                onClick={() => toggleGroup(groupKey)}
+                data-testid={`group-header-${groupKey}`}
+              >
+                <div className="flex items-center space-x-2">
+                  {isCollapsed ? <ChevronDown className="w-4 h-4" /> : <ChevronUp className="w-4 h-4" />}
+                  <span className="font-medium">{groupKey}</span>
+                  <Badge variant="outline">{transactions.length}</Badge>
+                </div>
+                <div className="text-right">
+                  <p className={`font-semibold ${groupTotal >= 0 ? "text-success" : "text-danger"}`}>
+                    {groupTotal >= 0 ? "+" : ""}R$ {groupTotal.toFixed(2)}
+                  </p>
+                </div>
+              </div>
+
+              {/* Group Transactions */}
+              {!isCollapsed && (
+                <div className="space-y-2 ml-4">
+                  {transactions.map((transaction) => {
+                    const Icon = getTransactionIcon(transaction.category);
+                    const amount = parseFloat(transaction.amount);
+                    
+                    return (
+                      <Card 
+                        key={transaction.id} 
+                        className="transaction-item relative group"
+                        data-testid={`transaction-card-${transaction.id}`}
+                      >
+                        <CardContent className="p-4">
+                          <div className="flex items-center justify-between">
+                            <div className="flex items-center space-x-3 flex-1">
+                              <div className={`w-12 h-12 ${getTransactionBgColor(transaction.type)} rounded-full flex items-center justify-center`}>
+                                <Icon className={`w-6 h-6 ${getTransactionColor(transaction.type)}`} />
+                              </div>
+                              <div className="flex-1 min-w-0">
+                                {/* Informações Hierárquicas */}
+                                <p className="font-semibold text-lg truncate" data-testid={`transaction-description-${transaction.id}`}>
+                                  {transaction.description}
+                                </p>
+                                <div className="flex items-center space-x-2 text-sm text-muted-foreground">
+                                  <Tag className="w-3 h-3" />
+                                  <span>{transaction.category}</span>
+                                  <span>•</span>
+                                  <CreditCard className="w-3 h-3" />
+                                  <span>{transaction.account}</span>
+                                </div>
+                                <div className="flex items-center space-x-2 text-xs text-muted-foreground mt-1">
+                                  <Clock className="w-3 h-3" />
+                                  <span>
+                                    {new Date(transaction.date).toLocaleDateString('pt-BR', {
+                                      day: '2-digit',
+                                      month: '2-digit',
+                                      hour: '2-digit',
+                                      minute: '2-digit'
+                                    })}
+                                  </span>
+                                  <span>•</span>
+                                  <span className="px-2 py-1 bg-success/10 text-success rounded-full text-xs">
+                                    Confirmado
+                                  </span>
+                                </div>
+                              </div>
+                            </div>
+                            
+                            <div className="text-right">
+                              <p className={`text-xl font-bold ${getTransactionColor(transaction.type)}`} data-testid={`transaction-amount-${transaction.id}`}>
+                                {transaction.type === 'income' ? '+' : '-'}R$ {Math.abs(amount).toFixed(2)}
+                              </p>
+                            </div>
+                          </div>
+
+                          {/* Swipe Actions (visível no hover em desktop) */}
+                          <div className="absolute inset-y-0 right-0 flex items-center space-x-1 pr-2 opacity-0 group-hover:opacity-100 transition-opacity bg-gradient-to-l from-background via-background to-transparent pl-8">
+                            <Button
+                              size="icon"
+                              variant="ghost"
+                              className="w-8 h-8"
+                              onClick={() => handleSwipeAction(transaction.id, "edit")}
+                              data-testid={`edit-transaction-${transaction.id}`}
+                            >
+                              <Edit2 className="w-4 h-4" />
+                            </Button>
+                            <Button
+                              size="icon"
+                              variant="ghost"
+                              className="w-8 h-8"
+                              onClick={() => handleSwipeAction(transaction.id, "duplicate")}
+                              data-testid={`duplicate-transaction-${transaction.id}`}
+                            >
+                              <Copy className="w-4 h-4" />
+                            </Button>
+                            <Button
+                              size="icon"
+                              variant="ghost"
+                              className="w-8 h-8 text-danger"
+                              onClick={() => handleSwipeAction(transaction.id, "delete")}
+                              data-testid={`delete-transaction-${transaction.id}`}
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </Button>
+                          </div>
+                        </CardContent>
+                      </Card>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          );
+        })}
+
+        {/* Skeleton Loading */}
+        {isLoading && (
+          <div className="space-y-4">
+            {Array.from({ length: 3 }).map((_, index) => (
+              <div key={index} className="space-y-2">
+                <div className="h-6 bg-muted rounded animate-pulse w-32 mb-2" />
+                <div className="space-y-2 ml-4">
+                  <TransactionSkeleton />
+                  <TransactionSkeleton />
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+
+        {/* Load More Button */}
+        {!isLoading && hasMore && filteredAndSortedTransactions.length > 0 && (
+          <div className="flex justify-center py-6">
+            <Button
+              variant="outline"
+              onClick={handleLoadMore}
+              className="flex items-center space-x-2"
+              data-testid="load-more-transactions"
+            >
+              <Loader2 className="w-4 h-4" />
+              <span>Carregar mais transações</span>
+            </Button>
+          </div>
+        )}
+
+        {/* No More Data */}
+        {!hasMore && filteredAndSortedTransactions.length > 0 && (
+          <div className="text-center py-6">
+            <p className="text-sm text-muted-foreground">Todas as transações foram carregadas</p>
+          </div>
+        )}
+
+        {filteredAndSortedTransactions.length === 0 && !isLoading && (
+          <div className="text-center py-12">
+            <Search className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
+            <p className="text-lg font-medium text-muted-foreground">Nenhuma transação encontrada</p>
+            <p className="text-sm text-muted-foreground">Tente ajustar seus filtros ou termo de busca</p>
+          </div>
+        )}
+      </div>
     </div>
   );
 }
