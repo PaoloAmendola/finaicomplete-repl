@@ -189,75 +189,148 @@ export default function Dashboard() {
         </Card>
 
         {/* Custos Fixos */}
-        <Card className="border-warning/30">
+        <Card className="border-warning/40 bg-gradient-to-br from-warning/5 to-warning/10">
           <CardContent className="p-4">
-            <div className="flex items-center justify-between mb-3">
+            <div className="flex items-center justify-between mb-4">
               <div className="flex items-center space-x-2">
-                <Repeat className="w-5 h-5 text-warning" />
-                <h3 className="text-lg font-semibold">Custos Fixos</h3>
+                <div className="p-1.5 bg-warning/20 rounded-lg">
+                  <Repeat className="w-4 h-4 text-warning" />
+                </div>
+                <div>
+                  <h3 className="text-base font-bold text-foreground">Custos Fixos</h3>
+                  <p className="text-xs text-muted-foreground">Mensais</p>
+                </div>
               </div>
-              <Badge variant="outline" className="text-warning border-warning">
-                R$ 3.412,80/mês
-              </Badge>
-            </div>
-            
-            <div className="space-y-2 mb-3">
-              <div className="flex justify-between text-sm">
-                <span className="text-muted-foreground">🏠 Essenciais</span>
-                <span className="font-medium">R$ 2.147,30</span>
-              </div>
-              <div className="flex justify-between text-sm">
-                <span className="text-muted-foreground">📱 Assinaturas</span>
-                <span className="font-medium">R$ 205,60</span>
-              </div>
-              <div className="flex justify-between text-sm">
-                <span className="text-muted-foreground">🔧 Serviços</span>
-                <span className="font-medium">R$ 845,60</span>
+              <div className="text-right">
+                <p className="text-lg font-bold text-warning">R$ 3.413</p>
+                <p className="text-xs text-muted-foreground">por mês</p>
               </div>
             </div>
             
-            <div className="bg-warning/10 rounded-lg p-3 mb-3">
+            {/* Breakdown por categoria */}
+            <div className="space-y-2.5 mb-4">
+              <div className="flex items-center justify-between py-2 px-3 bg-background/50 rounded-lg">
+                <div className="flex items-center space-x-2">
+                  <span className="text-base">🏠</span>
+                  <span className="text-sm font-medium">Essenciais</span>
+                </div>
+                <span className="text-sm font-bold">R$ 2.147</span>
+              </div>
+              <div className="flex items-center justify-between py-2 px-3 bg-background/50 rounded-lg">
+                <div className="flex items-center space-x-2">
+                  <span className="text-base">📱</span>
+                  <span className="text-sm font-medium">Assinaturas</span>
+                </div>
+                <span className="text-sm font-bold">R$ 206</span>
+              </div>
+              <div className="flex items-center justify-between py-2 px-3 bg-background/50 rounded-lg">
+                <div className="flex items-center space-x-2">
+                  <span className="text-base">🔧</span>
+                  <span className="text-sm font-medium">Serviços</span>
+                </div>
+                <span className="text-sm font-bold">R$ 846</span>
+              </div>
+            </div>
+            
+            {/* Indicador de comprometimento */}
+            <div className="bg-warning/15 border border-warning/30 rounded-lg p-3 mb-3">
               <div className="flex items-center justify-between mb-2">
-                <span className="text-sm font-medium">% da Renda Comprometida</span>
-                <span className="text-lg font-bold text-warning">75.8%</span>
+                <span className="text-sm font-semibold text-foreground">Renda Comprometida</span>
+                <span className="text-xl font-bold text-warning">75.8%</span>
               </div>
-              <div className="w-full bg-muted rounded-full h-2">
-                <div className="bg-warning h-2 rounded-full" style={{ width: '75.8%' }}></div>
+              <Progress value={75.8} className="h-2.5 mb-2" />
+              <div className="flex justify-between text-xs">
+                <span className="text-muted-foreground">Limite recomendado: 65%</span>
+                <span className="text-warning font-medium">Acima do ideal</span>
               </div>
-              <p className="text-xs text-muted-foreground mt-1">
-                Acima da média brasileira (65%)
-              </p>
             </div>
             
-            <div className="bg-success/10 rounded-lg p-2 mb-3">
-              <p className="text-sm text-success font-medium">
-                💡 Economia potencial: R$ 125,80/mês
-              </p>
+            {/* Oportunidade de economia */}
+            <div className="bg-success/15 border border-success/30 rounded-lg p-2.5 mb-3">
+              <div className="flex items-center space-x-2">
+                <Lightbulb className="w-4 h-4 text-success" />
+                <span className="text-sm font-semibold text-success">Economia potencial: R$ 126/mês</span>
+              </div>
             </div>
             
-            <Button size="sm" variant="outline" className="w-full" onClick={() => setLocation('/fixed-costs')}>
-              GERENCIAR CUSTOS FIXOS
+            <Button size="sm" variant="outline" className="w-full font-medium" onClick={() => setLocation('/fixed-costs')}>
+              Gerenciar Custos Fixos
             </Button>
           </CardContent>
         </Card>
 
         {/* Metas Ativas */}
-        <Card>
+        <Card className="border-primary/40 bg-gradient-to-br from-primary/5 to-primary/10">
           <CardContent className="p-4">
-            <div className="flex items-center space-x-2 mb-2">
-              <Target className="w-4 h-4 text-primary" />
-              <span className="text-sm font-medium">Metas Ativas</span>
+            <div className="flex items-center justify-between mb-4">
+              <div className="flex items-center space-x-2">
+                <div className="p-1.5 bg-primary/20 rounded-lg">
+                  <Target className="w-4 h-4 text-primary" />
+                </div>
+                <div>
+                  <h3 className="text-base font-bold text-foreground">Metas Ativas</h3>
+                  <p className="text-xs text-muted-foreground">3 objetivos</p>
+                </div>
+              </div>
+              <div className="text-right">
+                <p className="text-lg font-bold text-primary">64%</p>
+                <p className="text-xs text-muted-foreground">progresso</p>
+              </div>
             </div>
-            <Badge variant="outline" className="mb-2">3 metas ativas</Badge>
-            <div className="space-y-1">
-              <p className="text-sm">Progresso médio: 64%</p>
-              <p className="text-sm text-warning">Viagem: 40% (atrasada)</p>
-              <p className="text-sm text-primary" data-testid="required-savings">
-                Necessário: R$ 890/mês
-              </p>
+            
+            {/* Meta principal em destaque */}
+            <div className="bg-background/50 rounded-lg p-3 mb-3">
+              <div className="flex items-center justify-between mb-2">
+                <div className="flex items-center space-x-2">
+                  <span className="text-base">✈️</span>
+                  <span className="text-sm font-semibold">Viagem Europa</span>
+                </div>
+                <Badge variant="secondary" className="text-warning border-warning/40 bg-warning/10">
+                  Atrasada
+                </Badge>
+              </div>
+              <Progress value={40} className="h-2.5 mb-2" />
+              <div className="flex justify-between text-xs">
+                <span className="text-muted-foreground">R$ 3.200 de R$ 8.000</span>
+                <span className="text-warning font-medium">40%</span>
+              </div>
             </div>
-            <Button size="sm" variant="outline" className="w-full mt-2" onClick={() => setLocation('/planning')}>
-              VER PLANEJAMENTO
+            
+            {/* Resumo das outras metas */}
+            <div className="space-y-2 mb-3">
+              <div className="flex items-center justify-between text-sm">
+                <div className="flex items-center space-x-2">
+                  <span className="text-base">🚗</span>
+                  <span className="font-medium">Carro</span>
+                </div>
+                <div className="flex items-center space-x-2">
+                  <Progress value={75} className="w-12 h-1.5" />
+                  <span className="text-xs font-medium text-success">75%</span>
+                </div>
+              </div>
+              <div className="flex items-center justify-between text-sm">
+                <div className="flex items-center space-x-2">
+                  <span className="text-base">🏠</span>
+                  <span className="font-medium">Casa</span>
+                </div>
+                <div className="flex items-center space-x-2">
+                  <Progress value={88} className="w-12 h-1.5" />
+                  <span className="text-xs font-medium text-success">88%</span>
+                </div>
+              </div>
+            </div>
+            
+            {/* Necessário economizar */}
+            <div className="bg-primary/15 border border-primary/30 rounded-lg p-2.5 mb-3">
+              <div className="flex items-center justify-between">
+                <span className="text-sm font-semibold text-foreground">Necessário economizar</span>
+                <span className="text-base font-bold text-primary" data-testid="required-savings">R$ 890/mês</span>
+              </div>
+              <p className="text-xs text-muted-foreground mt-1">Para atingir todas as metas no prazo</p>
+            </div>
+            
+            <Button size="sm" variant="outline" className="w-full font-medium" onClick={() => setLocation('/planning')}>
+              Ver Planejamento Completo
             </Button>
           </CardContent>
         </Card>
