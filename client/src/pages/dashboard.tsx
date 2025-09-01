@@ -2,7 +2,7 @@ import {
   ArrowUpDown, CreditCard, TrendingUp, Target, ShoppingCart, Car, 
   DollarSign, AlertTriangle, Calendar, ChevronRight, Lightbulb,
   Brain, ArrowRight, Clock, TrendingDown, Eye, Repeat, Bot, RefreshCw,
-  Wallet, AlertCircle, Calculator
+  Wallet, AlertCircle, Calculator, Plus, BarChart3
 } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -136,11 +136,59 @@ export default function Dashboard() {
 
   // Insights rotativos
   const insights = [
-    "Seus gastos com delivery aumentaram 40% este mês",
-    "Você pode economizar R$ 340 renegociando internet + celular",
-    "No ritmo atual, vai sobrar R$ 400 no fim do mês",
-    "Meta viagem: no ritmo atual, atinge em 8 meses vs 6 planejados",
-    "Simulação: cortando delivery, antecipa meta em 2 meses"
+    {
+      title: "Atenção com Delivery",
+      description: "Seus gastos com delivery aumentaram 40% este mês"
+    },
+    {
+      title: "Oportunidade de Economia", 
+      description: "Você pode economizar R$ 340 renegociando internet + celular"
+    },
+    {
+      title: "Projeção Mensal",
+      description: "No ritmo atual, vai sobrar R$ 400 no fim do mês"
+    },
+    {
+      title: "Meta Viagem",
+      description: "No ritmo atual, atinge em 8 meses vs 6 planejados"
+    },
+    {
+      title: "Simulação",
+      description: "Cortando delivery, antecipa meta em 2 meses"
+    }
+  ];
+
+  // Dados para gráficos e listas
+  const overdueCount = 0;
+  const overdueAmount = 0;
+  
+  const chartData = [
+    { name: 'Alimentação', value: 800, color: '#ff6b6b' },
+    { name: 'Transporte', value: 400, color: '#4a9eff' },  
+    { name: 'Moradia', value: 1200, color: '#ffeb3b' },
+    { name: 'Saúde', value: 200, color: '#00ff88' },
+    { name: 'Entretenimento', value: 300, color: '#ff9500' }
+  ];
+
+  const proximosVencimentos = [
+    {
+      name: "Cartão Nubank",
+      amount: "450.00",
+      urgencia: "crítica",
+      mensagem: "Vence hoje"
+    },
+    {
+      name: "Aluguel",
+      amount: "1200.00", 
+      urgencia: "alta",
+      mensagem: "Vence amanhã"
+    },
+    {
+      name: "Internet",
+      amount: "89.90",
+      urgencia: "média", 
+      mensagem: "Vence em 3 dias"
+    }
   ];
 
   const handleQuickAction = (action: string) => {
@@ -290,414 +338,256 @@ export default function Dashboard() {
         </Card>
       </div>
 
-      {/* Cards de Performance */}
-      <div className="grid lg:grid-cols-2 gap-6">
-        {/* Receitas */}
-        <Card className="financial-card">
-          <div className="financial-card-header">
-            <div className="financial-card-title">
-              <TrendingUp className="financial-card-icon text-success" />
-              <span>Receitas</span>
+      {/* Cards Grid - 2 colunas simples */}
+      <div className="grid grid-cols-2 gap-4">
+        {/* RECEITAS MÊS */}
+        <Card className="dashboard-card">
+          <div className="card-header-compact">
+            <div className="card-icon-circle bg-success/15">
+              <TrendingUp className="w-5 h-5 text-success" />
             </div>
-            <div className="financial-card-value-positive" data-testid="monthly-income">
-              R$ {monthlyIncome.toLocaleString('pt-BR')}
+            <div className="card-content-main">
+              <p className="card-title-small">RECEITAS MÊS</p>
+              <p className="card-value-large text-success" data-testid="monthly-income">
+                R$ {monthlyIncome.toLocaleString('pt-BR')}
+              </p>
+              <p className="card-subtitle">+5% vs anterior</p>
             </div>
-          </div>
-          
-          <div className="space-y-3">
-            <p className="text-xs text-muted-foreground">Este Mês</p>
-            <Progress value={78} className="h-2" />
-            
-            <div className="grid grid-cols-2 gap-3 text-xs">
-              <div className="bg-success/10 p-2 rounded">
-                <span className="text-muted-foreground">Meta: </span>
-                <span className="font-semibold text-success">78%</span>
-              </div>
-              <div className="bg-primary/10 p-2 rounded">
-                <span className="text-muted-foreground">Crescimento: </span>
-                <span className="font-semibold text-primary">+5%</span>
-              </div>
-            </div>
-          </div>
-          
-          <div className="financial-card-actions">
-            <Button variant="outline" size="sm" className="flex-1">
-              <Target className="w-4 h-4 mr-2" />
-              Ajustar Meta
-            </Button>
           </div>
         </Card>
 
-        {/* Despesas */}
-        <Card className="financial-card">
-          <div className="financial-card-header">
-            <div className="financial-card-title">
-              <TrendingDown className="financial-card-icon text-danger" />
-              <span>Despesas</span>
+        {/* DESPESAS MÊS */}
+        <Card className="dashboard-card">
+          <div className="card-header-compact">
+            <div className="card-icon-circle bg-danger/15">
+              <TrendingDown className="w-5 h-5 text-danger" />
             </div>
-            <div className="financial-card-value-negative" data-testid="monthly-expenses">
-              R$ {monthlyExpenses.toLocaleString('pt-BR')}
+            <div className="card-content-main">
+              <p className="card-title-small">DESPESAS MÊS</p>
+              <p className="card-value-large text-danger" data-testid="monthly-expenses">
+                R$ {monthlyExpenses.toLocaleString('pt-BR')}
+              </p>
+              <p className="card-subtitle">65% do orçamento</p>
             </div>
-          </div>
-          
-          <div className="space-y-3">
-            <p className="text-xs text-muted-foreground">Este Mês</p>
-            <Progress value={65} className="h-2" />
-            
-            <div className="grid grid-cols-2 gap-3 text-xs">
-              <div className="bg-warning/10 p-2 rounded">
-                <span className="text-muted-foreground">Orçamento: </span>
-                <span className="font-semibold text-warning">65%</span>
-              </div>
-              <div className="bg-info/10 p-2 rounded">
-                <span className="text-muted-foreground">Maior: </span>
-                <span className="font-semibold text-info">Moradia</span>
-              </div>
-            </div>
-          </div>
-          
-          <div className="financial-card-actions">
-            <Button variant="outline" size="sm" className="flex-1">
-              <Calculator className="w-4 h-4 mr-2" />
-              Analisar
-            </Button>
           </div>
         </Card>
 
-        {/* Dívidas em Atraso - Layout Retangular */}
-        <Card className="border-danger/50 col-span-2">
-          <CardContent className="p-4">
-            <div className="flex items-center justify-between mb-4">
-              <div className="flex items-center space-x-2">
-                <div className="p-1.5 bg-danger/20 rounded-lg">
-                  <AlertTriangle className="w-4 h-4 text-danger" />
-                </div>
-                <div>
-                  <h3 className="text-base font-bold text-foreground">Dívidas em Atraso</h3>
-                  <p className="text-xs text-muted-foreground">Contas vencidas</p>
-                </div>
-              </div>
-              <Badge variant="destructive" className="text-sm">3 contas vencidas</Badge>
+        {/* DÍVIDAS ATRASO */}
+        <Card className="dashboard-card">
+          <div className="card-header-compact">
+            <div className="card-icon-circle bg-warning/15">
+              <AlertTriangle className="w-5 h-5 text-warning" />
             </div>
-            
-            <div className="grid grid-cols-3 gap-4 mb-4">
-              <div className="bg-background/50 rounded-lg p-3 text-center">
-                <p className="text-xs text-muted-foreground mb-1">Valor Original</p>
-                <p className="text-lg font-bold text-foreground">R$ 536,40</p>
-              </div>
-              <div className="bg-warning/10 rounded-lg p-3 text-center">
-                <p className="text-xs text-muted-foreground mb-1">Juros Acumulados</p>
-                <p className="text-lg font-bold text-warning">R$ 47,23</p>
-              </div>
-              <div className="bg-danger/10 rounded-lg p-3 text-center">
-                <p className="text-xs text-muted-foreground mb-1">Total a Pagar</p>
-                <p className="text-lg font-bold text-danger" data-testid="overdue-debts">R$ 583,63</p>
-              </div>
+            <div className="card-content-main">
+              <p className="card-title-small">DÍVIDAS ATRASO</p>
+              <p className="card-value-large text-warning" data-testid="overdue-debts">
+                {overdueCount} contas
+              </p>
+              <p className="card-subtitle">R$ {overdueAmount.toLocaleString('pt-BR')}</p>
             </div>
-            
-            <Button variant="destructive" className="w-full font-medium" onClick={() => setLocation('/bills')}>
-              Resolver Agora - Evitar Mais Juros
-            </Button>
-          </CardContent>
+          </div>
         </Card>
 
-        {/* Metas Ativas - Layout Retangular */}
-        <Card className="border-primary/40 bg-gradient-to-br from-primary/5 to-primary/10 col-span-2">
-          <CardContent className="p-4">
-            <div className="flex items-center justify-between mb-4">
-              <div className="flex items-center space-x-2">
-                <div className="p-1.5 bg-primary/20 rounded-lg">
-                  <Target className="w-4 h-4 text-primary" />
-                </div>
-                <div>
-                  <h3 className="text-base font-bold text-foreground">Metas Ativas</h3>
-                  <p className="text-xs text-muted-foreground">3 objetivos em andamento</p>
-                </div>
-              </div>
-              <div className="text-right">
-                <p className="text-lg font-bold text-primary">64%</p>
-                <p className="text-xs text-muted-foreground">progresso médio</p>
-              </div>
+        {/* PARCELAS CARTÃO */}
+        <Card className="dashboard-card">
+          <div className="card-header-compact">
+            <div className="card-icon-circle bg-warning/15">
+              <CreditCard className="w-5 h-5 text-warning" />
             </div>
-            
-            {/* Todas as metas em grid horizontal */}
-            <div className="grid grid-cols-3 gap-4 mb-4">
-              {/* Viagem Europa */}
-              <div className="bg-background/50 rounded-lg p-3">
-                <div className="flex items-center justify-between mb-2">
-                  <div className="flex items-center space-x-1">
-                    <span className="text-sm">✈️</span>
-                    <span className="text-sm font-semibold">Viagem</span>
-                  </div>
-                  <Badge variant="secondary" className="text-xs text-warning bg-warning/20 border-warning/40">
-                    Atrasada
-                  </Badge>
-                </div>
-                <Progress value={40} className="h-2 mb-2" />
-                <div className="text-center">
-                  <p className="text-xs text-muted-foreground">R$ 3.200 de R$ 8.000</p>
-                  <p className="text-sm font-bold text-warning">40%</p>
-                </div>
-              </div>
-              
-              {/* Carro */}
-              <div className="bg-background/50 rounded-lg p-3">
-                <div className="flex items-center justify-between mb-2">
-                  <div className="flex items-center space-x-1">
-                    <span className="text-sm">🚗</span>
-                    <span className="text-sm font-semibold">Carro</span>
-                  </div>
-                  <Badge variant="secondary" className="text-xs text-success bg-success/20 border-success/40">
-                    No prazo
-                  </Badge>
-                </div>
-                <Progress value={75} className="h-2 mb-2" />
-                <div className="text-center">
-                  <p className="text-xs text-muted-foreground">R$ 15.000 de R$ 20.000</p>
-                  <p className="text-sm font-bold text-success">75%</p>
-                </div>
-              </div>
-              
-              {/* Casa */}
-              <div className="bg-background/50 rounded-lg p-3">
-                <div className="flex items-center justify-between mb-2">
-                  <div className="flex items-center space-x-1">
-                    <span className="text-sm">🏠</span>
-                    <span className="text-sm font-semibold">Casa</span>
-                  </div>
-                  <Badge variant="secondary" className="text-xs text-success bg-success/20 border-success/40">
-                    Adiantada
-                  </Badge>
-                </div>
-                <Progress value={88} className="h-2 mb-2" />
-                <div className="text-center">
-                  <p className="text-xs text-muted-foreground">R$ 44.000 de R$ 50.000</p>
-                  <p className="text-sm font-bold text-success">88%</p>
-                </div>
-              </div>
+            <div className="card-content-main">
+              <p className="card-title-small">PARCELAS CARTÃO</p>
+              <p className="card-value-large text-warning">
+                R$ 0,00
+              </p>
+              <p className="card-subtitle">Total parcelado</p>
             </div>
-            
-            {/* Necessário economizar */}
-            <div className="bg-primary/15 border border-primary/30 rounded-lg p-3 mb-3">
-              <div className="flex items-center justify-between">
-                <span className="text-sm font-semibold text-foreground">Necessário economizar para atingir todas as metas no prazo</span>
-                <span className="text-lg font-bold text-primary" data-testid="required-savings">R$ 890/mês</span>
-              </div>
+          </div>
+        </Card>
+
+        {/* METAS ATIVAS */}
+        <Card className="dashboard-card">
+          <div className="card-header-compact">
+            <div className="card-icon-circle bg-info/15">
+              <Target className="w-5 h-5 text-info" />
             </div>
-            
-            <Button variant="outline" className="w-full font-medium" onClick={() => setLocation('/planning')}>
-              Ver Planejamento Completo
-            </Button>
-          </CardContent>
+            <div className="card-content-main">
+              <p className="card-title-small">METAS ATIVAS</p>
+              <p className="card-value-large text-info">
+                {mockFinancialGoals.length} metas
+              </p>
+              <p className="card-subtitle">0% progresso</p>
+            </div>
+          </div>
+        </Card>
+
+        {/* PROJEÇÃO MÊS */}
+        <Card className="dashboard-card">
+          <div className="card-header-compact">
+            <div className="card-icon-circle bg-info/15">
+              <Eye className="w-5 h-5 text-info" />
+            </div>
+            <div className="card-content-main">
+              <p className="card-title-small">PROJEÇÃO MÊS</p>
+              <p className="card-value-large text-info">
+                R$ {currentBalance.toLocaleString('pt-BR')}
+              </p>
+              <p className="card-subtitle">Sobra projetada</p>
+            </div>
+          </div>
         </Card>
       </div>
 
-      {/* Alertas Críticos */}
-      <div className="space-y-2">
-        <Alert className="border-danger bg-danger/5">
-          <AlertTriangle className="h-4 w-4" />
-          <AlertDescription>
-            🚨 <strong>3 contas vencidas</strong> - Total: R$ 583,63
-          </AlertDescription>
-        </Alert>
-        <Alert className="border-warning bg-warning/5">
-          <AlertTriangle className="h-4 w-4" />
-          <AlertDescription>
-            ⚠️ <strong>Meta viagem atrasada</strong> - Aumente economia em R$ 200/mês
-          </AlertDescription>
-        </Alert>
-        <Alert className="border-info bg-info/5">
-          <Lightbulb className="h-4 w-4" />
-          <AlertDescription>
-            💡 <strong>Oportunidade:</strong> economize R$ 150 cancelando 3 assinaturas
-          </AlertDescription>
-        </Alert>
-      </div>
-
-      {/* Próximos Vencimentos - Design compacto */}
-      <Card className="modern-card border-warning/30 bg-gradient-to-br from-warning/5 to-warning/10">
+      {/* Análise de Gastos por Categoria */}
+      <Card className="modern-card">
         <CardHeader className="pb-3">
-          <CardTitle className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <Calendar className="w-5 h-5 text-warning" />
-              <span className="text-lg">Próximos Vencimentos</span>
-            </div>
-            <Badge variant="outline" className="text-sm">
-              {upcomingBills.length} contas
-            </Badge>
+          <CardTitle className="flex items-center gap-2 text-lg">
+            <PieChart className="w-5 h-5 text-primary" />
+            Análise de Gastos
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="h-64 mb-4">
+            <ResponsiveContainer width="100%" height="100%">
+              <PieChart>
+                <Pie
+                  data={chartData}
+                  cx="50%"
+                  cy="50%"
+                  innerRadius={40}
+                  outerRadius={80}
+                  paddingAngle={2}
+                  dataKey="value"
+                >
+                  {chartData.map((entry, index) => (
+                    <Cell key={`cell-${index}`} fill={entry.color} />
+                  ))}
+                </Pie>
+              </PieChart>
+            </ResponsiveContainer>
+          </div>
+          
+          <div className="grid grid-cols-2 gap-3">
+            {chartData.slice(0, 4).map((item, index) => (
+              <div key={index} className="flex items-center gap-2">
+                <div className="w-3 h-3 rounded-full" style={{ backgroundColor: item.color }}></div>
+                <span className="text-xs text-muted-foreground">{item.name}</span>
+                <span className="text-xs font-medium ml-auto">R$ {item.value}</span>
+              </div>
+            ))}
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Próximos Vencimentos */}
+      <Card className="modern-card">
+        <CardHeader className="pb-3">
+          <CardTitle className="flex items-center gap-2 text-lg">
+            <Calendar className="w-5 h-5 text-primary" />
+            Próximos Vencimentos
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-3">
-          {upcomingBills.map((bill, index) => (
-            <div key={index} className={`p-3 rounded-lg border transition-all duration-200 modern-card ${getBillUrgencyStyle(bill.urgency)}`} data-testid={`upcoming-bill-${index}`}>
-              <div className="flex items-center justify-between">
-                <div className="flex-1 min-w-0">
-                  <p className="font-semibold text-sm truncate">{bill.name}</p>
-                  <div className="flex items-center gap-2 mt-1">
-                    <Badge 
-                      variant={bill.urgency === "today" ? "destructive" : "outline"} 
-                      className="text-xs h-5 px-1.5"
-                    >
-                      {bill.days === 0 ? "HOJE" : 
-                       bill.days === 1 ? "AMANHÃ" : 
-                       `${bill.days} dias`}
-                    </Badge>
-                    {bill.urgency === "today" && (
-                      <span className="text-xs text-danger font-medium">URGENTE</span>
-                    )}
-                  </div>
+          {proximosVencimentos.slice(0, 3).map((bill, index) => (
+            <div key={index} className="flex items-center justify-between p-3 bg-secondary/30 rounded-lg">
+              <div className="flex items-center gap-3">
+                <div className={`w-8 h-8 rounded-full flex items-center justify-center ${
+                  bill.urgencia === 'crítica' ? 'bg-danger/20' :
+                  bill.urgencia === 'alta' ? 'bg-warning/20' : 'bg-primary/20'
+                }`}>
+                  <Calendar className={`w-4 h-4 ${
+                    bill.urgencia === 'crítica' ? 'text-danger' :
+                    bill.urgencia === 'alta' ? 'text-warning' : 'text-primary'
+                  }`} />
                 </div>
-                <div className="text-right ml-3">
-                  <p className="font-bold text-sm">R$ {bill.amount.toFixed(2)}</p>
+                <div>
+                  <p className="text-sm font-medium">{bill.name}</p>
+                  <p className="text-xs text-muted-foreground">{bill.mensagem}</p>
                 </div>
+              </div>
+              <div className="text-right">
+                <p className="text-sm font-bold">R$ {parseFloat(bill.amount).toFixed(2)}</p>
+                <Badge variant={bill.urgencia === 'crítica' ? 'destructive' : 'secondary'} className="text-xs">
+                  {bill.urgencia}
+                </Badge>
               </div>
             </div>
           ))}
           
-          <Button 
-            variant="outline" 
-            className="w-full mt-4 h-9 text-sm" 
-            onClick={() => setLocation('/bills')}
-            data-testid="view-all-bills"
-          >
-            <ArrowRight className="w-4 h-4 mr-2" />
+          <Button variant="outline" className="w-full" onClick={() => setLocation('/bills')}>
             Ver Todas as Contas
           </Button>
         </CardContent>
       </Card>
 
-      {/* Análise Rápida */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-lg">Gastos por Categoria</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="h-48">
-              <ResponsiveContainer width="100%" height="100%">
-                <PieChart>
-                  <Pie
-                    data={expenseCategories}
-                    cx="50%"
-                    cy="50%"
-                    innerRadius={40}
-                    outerRadius={80}
-                    paddingAngle={2}
-                    dataKey="value"
-                  >
-                    {expenseCategories.map((entry, index) => (
-                      <Cell key={`cell-${index}`} fill={entry.color} />
-                    ))}
-                  </Pie>
-                </PieChart>
-              </ResponsiveContainer>
-            </div>
-            <div className="grid grid-cols-2 gap-2 mt-2">
-              {expenseCategories.map((category) => (
-                <div key={category.name} className="flex items-center space-x-2">
-                  <div 
-                    className="w-3 h-3 rounded-full" 
-                    style={{ backgroundColor: category.color }}
-                  />
-                  <span className="text-xs">{category.name}</span>
-                </div>
-              ))}
-            </div>
-          </CardContent>
-        </Card>
-
-        {/* Preview Planejamento */}
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-lg">Preview Planejamento</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-3">
-            <div className="flex items-center space-x-2">
-              <span className="text-lg">📊</span>
-              <p className="text-sm">Projeção: saldo positivo próximos 6 meses</p>
-            </div>
-            <div className="flex items-center space-x-2">
-              <span className="text-lg">🎯</span>
-              <p className="text-sm">Meta viagem: 2 meses atrasada, +R$ 200/mês</p>
-            </div>
-            <div className="flex items-center space-x-2">
-              <span className="text-lg">🎲</span>
-              <p className="text-sm">Simulação: cortando delivery, atinge meta 2 meses antes</p>
-            </div>
-            <Button variant="outline" className="w-full" onClick={() => setLocation('/planning')}>
-              Ver Planejamento Completo
-            </Button>
-          </CardContent>
-        </Card>
-      </div>
-
-      {/* Ações Rápidas */}
-      <div className="grid grid-cols-2 gap-3">
-        <Button 
-          variant="outline" 
-          className="flex items-center justify-between p-4 h-auto"
-          onClick={() => handleQuickAction('resolver-dividas')}
-          data-testid="resolver-dividas-button"
-        >
-          <span>Resolver Dívidas</span>
-          <ArrowRight className="w-4 h-4" />
-        </Button>
-        <Button 
-          variant="outline" 
-          className="flex items-center justify-between p-4 h-auto"
-          onClick={() => handleQuickAction('pagar-faturas')}
-          data-testid="pagar-faturas-button"
-        >
-          <span>Pagar Faturas</span>
-          <ArrowRight className="w-4 h-4" />
-        </Button>
-        <Button 
-          variant="outline" 
-          className="flex items-center justify-between p-4 h-auto" 
-          onClick={() => handleQuickAction('ajustar-metas')}
-          data-testid="ajustar-metas-button"
-        >
-          <span>Ajustar Metas</span>
-          <ArrowRight className="w-4 h-4" />
-        </Button>
-        <Button 
-          variant="outline" 
-          className="flex items-center justify-between p-4 h-auto"
-          onClick={() => handleQuickAction('conversar-ia')}
-          data-testid="conversar-ia-button"
-        >
-          <span>Conversar com IA</span>
-          <Brain className="w-4 h-4" />
-        </Button>
-      </div>
-
-      {/* Insights Automáticos */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-lg flex items-center space-x-2">
-            <Lightbulb className="w-5 h-5" />
-            <span>Insight Financeiro</span>
+      {/* Insights Inteligentes */}
+      <Card className="modern-card border-primary/30 bg-gradient-to-br from-primary/5 to-primary/10">
+        <CardHeader className="pb-3">
+          <CardTitle className="flex items-center gap-2 text-lg">
+            <Brain className="w-5 h-5 text-primary" />
+            Insight Inteligente
           </CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="flex items-center justify-between">
-            <p className="text-sm flex-1" data-testid="financial-insight">
-              {insights[currentInsight]}
-            </p>
-            <Button 
-              variant="ghost" 
-              size="icon"
-              onClick={() => setCurrentInsight((prev) => (prev + 1) % insights.length)}
-              data-testid="next-insight"
-            >
-              <ChevronRight className="w-4 h-4" />
-            </Button>
+          <div className="space-y-3">
+            <div className="flex items-start gap-3">
+              <div className="w-8 h-8 rounded-full bg-primary/20 flex items-center justify-center flex-shrink-0">
+                <Lightbulb className="w-4 h-4 text-primary" />
+              </div>
+              <div className="flex-1">
+                <p className="text-sm font-medium mb-1">{insights[currentInsight].title}</p>
+                <p className="text-xs text-muted-foreground leading-relaxed">
+                  {insights[currentInsight].description}
+                </p>
+              </div>
+            </div>
+            
+            <div className="flex items-center justify-between">
+              <Button 
+                variant="outline" 
+                size="sm"
+                onClick={() => setCurrentInsight((prev) => (prev + 1) % insights.length)}
+              >
+                <RefreshCw className="w-4 h-4 mr-2" />
+                Próximo Insight
+              </Button>
+              <Button variant="ghost" size="sm" onClick={() => setLocation('/ai-chat')}>
+                <Bot className="w-4 h-4 mr-2" />
+                Perguntar à IA
+                <ArrowRight className="w-4 h-4 ml-2" />
+              </Button>
+            </div>
           </div>
         </CardContent>
       </Card>
 
-      {/* AI Chat Component - Renderizado condicionalmente */}
-      <AIChat />
+      {/* Ações Rápidas */}
+      <div className="grid grid-cols-3 gap-3 mt-6">
+        <Button 
+          onClick={() => setLocation('/transactions')}
+          className="h-16 flex flex-col items-center justify-center gap-1 bg-success text-success-foreground hover:bg-success/90"
+        >
+          <Plus className="w-5 h-5" />
+          <span className="text-xs">Adicionar</span>
+        </Button>
+        
+        <Button 
+          onClick={() => setLocation('/ai-chat')}
+          className="h-16 flex flex-col items-center justify-center gap-1 bg-info text-white hover:bg-info/90"
+          style={{ backgroundColor: 'var(--info)' }}
+        >
+          <Bot className="w-5 h-5" />
+          <span className="text-xs">IA Chat</span>
+        </Button>
+        
+        <Button 
+          onClick={() => setLocation('/planning')}
+          className="h-16 flex flex-col items-center justify-center gap-1 bg-warning text-black hover:bg-warning/90"
+          style={{ backgroundColor: 'var(--warning)' }}
+        >
+          <Target className="w-5 h-5" />
+          <span className="text-xs">Planejamento</span>
+        </Button>
+      </div>
     </div>
   );
 }
