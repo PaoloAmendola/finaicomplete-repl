@@ -1,7 +1,8 @@
 import { 
   ArrowUpDown, CreditCard, TrendingUp, Target, ShoppingCart, Car, 
   DollarSign, AlertTriangle, Calendar, ChevronRight, Lightbulb,
-  Brain, ArrowRight, Clock, TrendingDown, Eye, Repeat, Bot, RefreshCw
+  Brain, ArrowRight, Clock, TrendingDown, Eye, Repeat, Bot, RefreshCw,
+  Wallet, AlertCircle, Calculator
 } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -216,42 +217,62 @@ export default function Dashboard() {
           <CardContent>
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
               {/* Saldo Atual */}
-              <div className="bg-success/15 p-3 rounded-lg border border-success/30">
-                <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide mb-1">Tenho</p>
-                <p className="text-xl font-bold text-success" data-testid="current-balance">
-                  R$ {currentBalance.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
-                </p>
+              <div className="financial-card bg-success/15 border-success/30">
+                <div className="financial-card-header">
+                  <div className="financial-card-title">
+                    <Wallet className="financial-card-icon text-success" />
+                    <span>Tenho</span>
+                  </div>
+                  <div className="financial-card-value-positive" data-testid="current-balance">
+                    R$ {currentBalance.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+                  </div>
+                </div>
                 <p className="text-xs text-muted-foreground">Disponível</p>
               </div>
 
               {/* Total de Dívidas */}
-              <div className="bg-danger/15 p-3 rounded-lg border border-danger/30">
-                <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide mb-1">Devo</p>
-                <p className="text-xl font-bold text-danger" data-testid="total-debts">
-                  R$ {totalDebts.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
-                </p>
+              <div className="financial-card bg-danger/15 border-danger/30">
+                <div className="financial-card-header">
+                  <div className="financial-card-title">
+                    <AlertCircle className="financial-card-icon text-danger" />
+                    <span>Devo</span>
+                  </div>
+                  <div className="financial-card-value-negative" data-testid="total-debts">
+                    R$ {totalDebts.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+                  </div>
+                </div>
                 <p className="text-xs text-muted-foreground">Vencidas</p>
               </div>
 
               {/* Contas a Pagar */}
-              <div className="bg-info/15 p-3 rounded-lg border border-info/30">
-                <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide mb-1">A Pagar</p>
-                <p className="text-xl font-bold text-info" data-testid="future-bills">
-                  R$ {futureBills.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
-                </p>
+              <div className="financial-card bg-info/15 border-info/30">
+                <div className="financial-card-header">
+                  <div className="financial-card-title">
+                    <Calendar className="financial-card-icon text-info" />
+                    <span>A Pagar</span>
+                  </div>
+                  <div className="financial-card-value-info" data-testid="future-bills">
+                    R$ {futureBills.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+                  </div>
+                </div>
                 <p className="text-xs text-muted-foreground">Este mês</p>
               </div>
 
               {/* Resultado */}
-              <div className={`p-3 rounded-lg border ${
+              <div className={`financial-card ${
                 netResult >= 0 
                   ? 'bg-success/15 border-success/30' 
                   : 'bg-danger/15 border-danger/30'
               }`}>
-                <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide mb-1">Resultado</p>
-                <p className={`text-xl font-bold ${financialStatus.color}`} data-testid="net-result">
-                  {netResult >= 0 ? '+' : '-'} R$ {Math.abs(netResult).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
-                </p>
+                <div className="financial-card-header">
+                  <div className="financial-card-title">
+                    <TrendingUp className={`financial-card-icon ${netResult >= 0 ? 'text-success' : 'text-danger'}`} />
+                    <span>Resultado</span>
+                  </div>
+                  <div className={netResult >= 0 ? 'financial-card-value-positive' : 'financial-card-value-negative'} data-testid="net-result">
+                    {netResult >= 0 ? '+' : ''} R$ {netResult.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+                  </div>
+                </div>
                 <p className={`text-xs ${financialStatus.color}`}>{financialStatus.text}</p>
               </div>
             </div>
@@ -272,21 +293,19 @@ export default function Dashboard() {
       {/* Cards de Performance */}
       <div className="grid lg:grid-cols-2 gap-6">
         {/* Receitas */}
-        <Card className="modern-card">
-          <CardHeader className="pb-3">
-            <CardTitle className="flex items-center gap-2 text-lg">
-              <TrendingUp className="w-5 h-5 text-success" />
-              Receitas
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div>
-              <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide mb-1">Este Mês</p>
-              <p className="text-3xl font-bold text-success" data-testid="monthly-income">
-                R$ {monthlyIncome.toLocaleString('pt-BR')}
-              </p>
+        <Card className="financial-card">
+          <div className="financial-card-header">
+            <div className="financial-card-title">
+              <TrendingUp className="financial-card-icon text-success" />
+              <span>Receitas</span>
             </div>
-            
+            <div className="financial-card-value-positive" data-testid="monthly-income">
+              R$ {monthlyIncome.toLocaleString('pt-BR')}
+            </div>
+          </div>
+          
+          <div className="space-y-3">
+            <p className="text-xs text-muted-foreground">Este Mês</p>
             <Progress value={78} className="h-2" />
             
             <div className="grid grid-cols-2 gap-3 text-xs">
@@ -299,25 +318,30 @@ export default function Dashboard() {
                 <span className="font-semibold text-primary">+5%</span>
               </div>
             </div>
-          </CardContent>
+          </div>
+          
+          <div className="financial-card-actions">
+            <Button variant="outline" size="sm" className="flex-1">
+              <Target className="w-4 h-4 mr-2" />
+              Ajustar Meta
+            </Button>
+          </div>
         </Card>
 
         {/* Despesas */}
-        <Card className="modern-card">
-          <CardHeader className="pb-3">
-            <CardTitle className="flex items-center gap-2 text-lg">
-              <TrendingDown className="w-5 h-5 text-danger" />
-              Despesas
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div>
-              <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide mb-1">Este Mês</p>
-              <p className="text-3xl font-bold text-danger" data-testid="monthly-expenses">
-                R$ {monthlyExpenses.toLocaleString('pt-BR')}
-              </p>
+        <Card className="financial-card">
+          <div className="financial-card-header">
+            <div className="financial-card-title">
+              <TrendingDown className="financial-card-icon text-danger" />
+              <span>Despesas</span>
             </div>
-            
+            <div className="financial-card-value-negative" data-testid="monthly-expenses">
+              R$ {monthlyExpenses.toLocaleString('pt-BR')}
+            </div>
+          </div>
+          
+          <div className="space-y-3">
+            <p className="text-xs text-muted-foreground">Este Mês</p>
             <Progress value={65} className="h-2" />
             
             <div className="grid grid-cols-2 gap-3 text-xs">
@@ -330,7 +354,14 @@ export default function Dashboard() {
                 <span className="font-semibold text-info">Moradia</span>
               </div>
             </div>
-          </CardContent>
+          </div>
+          
+          <div className="financial-card-actions">
+            <Button variant="outline" size="sm" className="flex-1">
+              <Calculator className="w-4 h-4 mr-2" />
+              Analisar
+            </Button>
+          </div>
         </Card>
 
         {/* Dívidas em Atraso - Layout Retangular */}

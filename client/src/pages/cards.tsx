@@ -177,19 +177,30 @@ export default function Cards() {
           </CardHeader>
           <CardContent>
             <div className="grid grid-cols-2 gap-6 mb-4">
-              <div>
-                <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide mb-1">Saldo Devedor</p>
-                <p className="text-2xl font-bold text-danger" data-testid="total-debt">
-                  {showValues ? `R$ ${totaisGerais.totalSaldoDevedor.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}` : "R$ ••••••"}
-                </p>
-                <p className="text-sm text-muted-foreground">Across {mockCartoes.length} cartões</p>
+              <div className="financial-card bg-danger/15 border-danger/30">
+                <div className="financial-card-header">
+                  <div className="financial-card-title">
+                    <CreditCard className="financial-card-icon text-danger" />
+                    <span>Saldo Devedor</span>
+                  </div>
+                  <div className="financial-card-value-negative" data-testid="total-debt">
+                    {showValues ? `R$ ${totaisGerais.totalSaldoDevedor.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}` : "R$ ••••••"}
+                  </div>
+                </div>
+                <p className="text-xs text-muted-foreground">Em {mockCartoes.length} cartões</p>
               </div>
-              <div>
-                <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide mb-1">Limite Disponível</p>
-                <p className="text-2xl font-bold text-success" data-testid="available-limit">
-                  {showValues ? `R$ ${totaisGerais.totalLimiteDisponivel.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}` : "R$ ••••••"}
-                </p>
-                <p className="text-sm text-muted-foreground">
+              
+              <div className="financial-card bg-success/15 border-success/30">
+                <div className="financial-card-header">
+                  <div className="financial-card-title">
+                    <Wallet className="financial-card-icon text-success" />
+                    <span>Limite Disponível</span>
+                  </div>
+                  <div className="financial-card-value-positive" data-testid="available-limit">
+                    {showValues ? `R$ ${totaisGerais.totalLimiteDisponivel.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}` : "R$ ••••••"}
+                  </div>
+                </div>
+                <p className="text-xs text-muted-foreground">
                   Total: {showValues ? `R$ ${totaisGerais.totalLimiteTotal.toLocaleString('pt-BR')}` : "R$ ••••••"}
                 </p>
               </div>
@@ -231,14 +242,16 @@ export default function Cards() {
         </Card>
 
         {/* Card lateral para estatísticas rápidas */}
-        <Card>
-          <CardHeader className="pb-3">
-            <CardTitle className="text-lg">Status Rápido</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="text-center">
-              <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide mb-1">Cartões Ativos</p>
-              <p className="text-3xl font-bold text-primary">{mockCartoes.length}</p>
+        <Card className="financial-card">
+          <CardContent>
+            <div className="financial-card-header">
+              <div className="financial-card-title">
+                <Target className="financial-card-icon text-info" />
+                <span>Status Rápido</span>
+              </div>
+              <div className="financial-card-value-info">
+                {mockCartoes.length} cartões
+              </div>
             </div>
             
             <div className="space-y-3">
@@ -252,19 +265,19 @@ export default function Cards() {
               <div className="flex items-center justify-between p-2 bg-warning/10 rounded">
                 <span className="text-sm">Em Uso</span>
                 <span className="font-semibold text-warning text-sm">
-                  {totaisGerais.percentualUsado.toFixed(1)}%
-                </span>
-              </div>
-              
-              {parcelasVencidas.length > 0 && (
-                <div className="flex items-center justify-between p-2 bg-danger/10 rounded">
-                  <span className="text-sm">Vencidas</span>
-                  <span className="font-semibold text-danger text-sm">
-                    {parcelasVencidas.length}
+                    {totaisGerais.percentualUsado.toFixed(1)}%
                   </span>
                 </div>
-              )}
-            </div>
+                
+                {parcelasVencidas.length > 0 && (
+                  <div className="flex items-center justify-between p-2 bg-danger/10 rounded">
+                    <span className="text-sm">Vencidas</span>
+                    <span className="font-semibold text-danger text-sm">
+                      {parcelasVencidas.length}
+                    </span>
+                  </div>
+                )}
+              </div>
           </CardContent>
         </Card>
       </div>

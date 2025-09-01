@@ -17,10 +17,10 @@
   --muted-foreground: hsl(0, 0%, 53%);
   --accent: hsl(0, 0%, 16%);
   --accent-foreground: hsl(0, 0%, 100%);
-  --success: hsl(142, 100%, 50%);
-  --danger: hsl(0, 72%, 70%);
-  --warning: hsl(54, 100%, 62%);
-  --info: hsl(213, 73%, 65%);
+  --success: #00FF66;
+  --danger: #FF4D4D;
+  --warning: #FFD700;
+  --info: #A020F0;
   --destructive: hsl(0, 72%, 70%);
   --destructive-foreground: hsl(0, 0%, 100%);
   --border: hsl(0, 0%, 16%);
@@ -60,10 +60,10 @@
   --muted-foreground: hsl(0, 0%, 53%);
   --accent: hsl(0, 0%, 16%);
   --accent-foreground: hsl(0, 0%, 100%);
-  --success: hsl(142, 100%, 50%);
-  --danger: hsl(0, 72%, 70%);
-  --warning: hsl(54, 100%, 62%);
-  --info: hsl(213, 73%, 65%);
+  --success: #00FF66;
+  --danger: #FF4D4D;
+  --warning: #FFD700;
+  --info: #A020F0;
   --destructive: hsl(0, 72%, 70%);
   --destructive-foreground: hsl(0, 0%, 100%);
   --border: hsl(0, 0%, 16%);
@@ -420,5 +420,56 @@
 
   .section-compact {
     @apply space-y-2;
+  }
+
+  /* Padrão de Cards Financeiros */
+  .financial-card {
+    @apply bg-card border border-border rounded-lg min-h-[80px];
+    /* Padding uniforme mínimo 12px */
+    padding: 12px;
+  }
+
+  .financial-card-header {
+    @apply flex items-center justify-between mb-3;
+  }
+
+  .financial-card-title {
+    @apply flex items-center gap-2 text-sm font-medium text-foreground;
+    /* Título sempre à esquerda */
+  }
+
+  .financial-card-value {
+    @apply text-right;
+    /* Valores sempre à direita */
+  }
+
+  .financial-card-value-positive {
+    @apply text-right font-bold;
+    color: var(--success);
+  }
+
+  .financial-card-value-negative {
+    @apply text-right font-bold;
+    color: var(--danger);
+  }
+
+  .financial-card-value-warning {
+    @apply text-right font-bold;
+    color: var(--warning);
+  }
+
+  .financial-card-value-info {
+    @apply text-right font-bold;
+    color: var(--info);
+  }
+
+  .financial-card-actions {
+    @apply mt-3 pt-3 border-t border-border flex gap-2;
+    /* Botões sempre abaixo do conteúdo */
+  }
+
+  .financial-card-icon {
+    @apply w-4 h-4 flex-shrink-0;
+    /* Ícones alinhados ao título, nunca sobrepostos */
   }
 }
