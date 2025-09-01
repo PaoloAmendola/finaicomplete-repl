@@ -346,7 +346,7 @@ export default function Dashboard() {
         {/* METAS ATIVAS */}
         <div className="bg-card border border-border rounded-xl p-4">
           <div className="flex items-start gap-3">
-            <div className="w-8 h-8" style={{ backgroundColor: 'rgba(160, 32, 240, 0.2)' }} className="rounded-full flex items-center justify-center">
+            <div className="w-8 h-8 rounded-full flex items-center justify-center" style={{ backgroundColor: 'rgba(160, 32, 240, 0.2)' }}>
               <Target className="w-4 h-4" style={{ color: '#A020F0' }} />
             </div>
             <div className="flex-1">
@@ -380,6 +380,71 @@ export default function Dashboard() {
         >
           <Plus className="w-6 h-6 text-black" />
         </button>
+      </div>
+
+      {/* Barra de Navegação Inferior - conforme referência */}
+      <div className="fixed bottom-0 left-0 right-0 bg-card border-t border-border">
+        <div className="flex items-center justify-around py-2">
+          <button 
+            className="flex flex-col items-center py-2 px-4 text-primary"
+            onClick={() => setLocation('/')}
+          >
+            <div className="w-6 h-6 mb-1">
+              <svg viewBox="0 0 24 24" fill="currentColor" className="w-full h-full">
+                <path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/>
+              </svg>
+            </div>
+            <span className="text-xs font-medium">Início</span>
+          </button>
+          
+          <button 
+            className="flex flex-col items-center py-2 px-4 text-muted-foreground"
+            onClick={() => setLocation('/transactions')}
+          >
+            <div className="w-6 h-6 mb-1">
+              <svg viewBox="0 0 24 24" fill="currentColor" className="w-full h-full">
+                <path d="M7 4V2C7 1.45 7.45 1 8 1H16C16.55 1 17 1.45 17 2V4H20C20.55 4 21 4.45 21 5S20.55 6 20 6H19V19C19 20.1 18.1 21 17 21H7C5.9 21 5 20.1 5 19V6H4C3.45 6 3 5.55 3 5S3.45 4 4 4H7ZM9 3V4H15V3H9ZM7 6V19H17V6H7Z"/>
+              </svg>
+            </div>
+            <span className="text-xs">Transações</span>
+          </button>
+          
+          <button 
+            className="flex flex-col items-center py-2 px-4 text-muted-foreground"
+            onClick={() => setLocation('/bills')}
+          >
+            <div className="w-6 h-6 mb-1">
+              <svg viewBox="0 0 24 24" fill="currentColor" className="w-full h-full">
+                <path d="M14,2H6A2,2 0 0,0 4,4V20A2,2 0 0,0 6,22H18A2,2 0 0,0 20,20V8L14,2M18,20H6V4H13V9H18V20Z"/>
+              </svg>
+            </div>
+            <span className="text-xs">Contas</span>
+          </button>
+          
+          <button 
+            className="flex flex-col items-center py-2 px-4 text-muted-foreground"
+            onClick={() => setLocation('/fixed-costs')}
+          >
+            <div className="w-6 h-6 mb-1">
+              <svg viewBox="0 0 24 24" fill="currentColor" className="w-full h-full">
+                <path d="M12,15.5A3.5,3.5 0 0,1 8.5,12A3.5,3.5 0 0,1 12,8.5A3.5,3.5 0 0,1 15.5,12A3.5,3.5 0 0,1 12,15.5M19.43,12.97C19.47,12.65 19.5,12.33 19.5,12C19.5,11.67 19.47,11.34 19.43,11L21.54,9.37C21.73,9.22 21.78,8.95 21.66,8.73L19.66,5.27C19.54,5.05 19.27,4.96 19.05,5.05L16.56,6.05C16.04,5.66 15.5,5.32 14.87,5.07L14.5,2.42C14.46,2.18 14.25,2 14,2H10C9.75,2 9.54,2.18 9.5,2.42L9.13,5.07C8.5,5.32 7.96,5.66 7.44,6.05L4.95,5.05C4.73,4.96 4.46,5.05 4.34,5.27L2.34,8.73C2.22,8.95 2.27,9.22 2.46,9.37L4.57,11C4.53,11.34 4.5,11.67 4.5,12C4.5,12.33 4.53,12.65 4.57,12.97L2.46,14.63C2.27,14.78 2.22,15.05 2.34,15.27L4.34,18.73C4.46,18.95 4.73,19.03 4.95,18.95L7.44,17.94C7.96,18.34 8.5,18.68 9.13,18.93L9.5,21.58C9.54,21.82 9.75,22 10,22H14C14.25,22 14.46,21.82 14.5,21.58L14.87,18.93C15.5,18.68 16.04,18.34 16.56,17.94L19.05,18.95C19.27,19.03 19.54,18.95 19.66,18.73L21.66,15.27C21.78,15.05 21.73,14.78 21.54,14.63L19.43,12.97Z"/>
+              </svg>
+            </div>
+            <span className="text-xs">Ferramentas</span>
+          </button>
+          
+          <button 
+            className="flex flex-col items-center py-2 px-4 text-muted-foreground"
+            onClick={() => setLocation('/planning')}
+          >
+            <div className="w-6 h-6 mb-1">
+              <svg viewBox="0 0 24 24" fill="currentColor" className="w-full h-full">
+                <path d="M16,6L18.29,8.29L13.41,13.17L9.41,9.17L2,16.59L3.41,18L9.41,12L13.41,16L19.71,9.71L22,12V6H16Z"/>
+              </svg>
+            </div>
+            <span className="text-xs">Planos</span>
+          </button>
+        </div>
       </div>
 
     </div>
