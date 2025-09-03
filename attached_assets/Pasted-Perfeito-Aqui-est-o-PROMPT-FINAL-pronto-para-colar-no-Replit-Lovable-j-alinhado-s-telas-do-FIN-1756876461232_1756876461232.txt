@@ -1,0 +1,274 @@
+Perfeito. Aqui está o PROMPT FINAL (pronto para colar no Replit/Lovable) já alinhado às telas do FIN.AI que você enviou.
+
+⸻
+
+🚀 PROMPT — Ações Rápidas + Formulário Completo + Integração com Custos/Parcelas/IA (FIN.AI)
+
+Objetivo: substituir o redirecionamento do botão “+ Adicionar / Nova Transação” por um Modal de Ações Rápidas com formulários práticos (Receita, Despesa, Meta, Cartão), cálculo automático de parcelas, recorrência/assinatura, e sincronização imediata com Dashboard, Custos e Parcelas.
+Manter o visual do FIN.AI (mobile-first, dark, botões grandes e coloridos).
+
+⸻
+
+1) UI — Modal de Ações Rápidas (full-screen em mobile)
+	•	Ao tocar em “+ Adicionar / botão flutuante +”, abrir modal (não navegar).
+	•	Topo com tabs grandes (botões) no estilo do Dashboard:
+	•	Receita (verde), Despesa (vermelho/laranja), Meta (roxo), Cartão (amarelo).
+	•	Cada tab carrega seu formulário no mesmo modal (sem troca de rota).
+	•	Acessibilidade: toques ≥44px, labels claras, máscara BRL, datas PT-BR.
+
+⸻
+
+2) Formulário — Receita/Despesa (prático e objetivo)
+
+Campos obrigatórios e regras:
+	•	tipo: receita | despesa (preenchido pela tab)
+	•	descricao (texto curto, obrigatório, autofocus)
+	•	categoria / subcategoria (dropdown com opções existentes)
+	•	competencia_data (data de competência)
+	•	caixa_data (data de efetivação)
+	•	valor_total (BRL, obrigatório, > 0)
+	•	juros_multa_valor (BRL, opcional; default 0)
+	•	forma_pagamento: pix | boleto | dinheiro | cartao_credito | cartao_debito | transferencia | outro
+	•	status: a_pagar | pago | agendado (default: a_pagar)
+	•	tags (chips opcionais)
+	•	anexos (opcional, manter pronto p/ arquivo/foto)
+
+Recorrência / Assinatura (ligação com “Custos”):
+	•	assinatura_servico_fixo (toggle) → dica “Ex.: Spotify, Internet, Celular”
+	•	Se true, exibir: categoria_especial (Assinatura | Serviço | Essencial)
+	•	Salvar também na seção “Custos” (Essenciais/Assinaturas/Serviços) com vínculo à transação.
+	•	recorrente (toggle)
+	•	recorrencia_tipo: mensal | semanal | anual
+	•	recorrencia_fim: data ou indefinido
+	•	dia_fixo (p/ mensal/anual; ex.: dia 10)
+	•	observacao_recorrencia (opcional)
+
+Parcelamento (condicional por cartão):
+	•	Se forma_pagamento = cartao_credito → mostrar seção “Parcelas”:
+	•	cartao_id (selecionar cartão salvo)
+	•	parcelas_qtd (1–24)
+	•	juros_ao_mes_percent (opcional; default 0)
+	•	valor_parcela (auto)
+	•	preview: “N× de R$ Y — Total R$ Z”
+	•	cronograma: gerar vencimentos mensais a partir de caixa_data (mesmo dia)
+
+Cálculo de parcelas:
+	•	Base: base = valor_total + (juros_multa_valor || 0)
+	•	Se juros_ao_mes_percent = 0:
+valor_parcela = base / parcelas_qtd
+	•	Se juros_ao_mes_percent > 0 (Price):
+i = juros_ao_mes_percent / 100
+valor_parcela = (base * i) / (1 - (1 + i)^(-parcelas_qtd))
+total = valor_parcela * parcelas_qtd
+
+Ações do formulário:
+	•	Botões: Salvar e Lançar | Salvar como Rascunho | Cancelar
+
+UX (mobile):
+	•	Dividir em seções colapsáveis: “Básico”, “Pagamento”, “Recorrência/Assinatura”, “Parcelas (se cartão)”.
+	•	Atalhos: botão “Hoje” nas datas; sugestão do cartão padrão se parcelado.
+
+⸻
+
+3) Tabs “Meta” e “Cartão”
+
+Meta (mini-form):
+	•	titulo, valor_objetivo, data_meta, categoria_meta (ex.: Reserva, Aquisição, Dívida)
+	•	valor_inicial (opcional)
+	•	Salvar em goals e atualizar card “Metas Ativas” no Dashboard.
+
+Cartão (mini-form):
+	•	nome_cartao, bandeira, limite_total, dia_fechamento, dia_vencimento
+	•	Salvar em cards e exibir em “Cartões”.
+
+⸻
+
+4) Persistência e Sincronização (Supabase/API)
+
+Ao Salvar e Lançar:
+	1.	Criar/atualizar em transactions.
+	•	Se parcelado:
+	•	criar transação “mãe” ou usar group_id
+	•	gerar N registros em installments ou N transactions filhas (vinculadas por group_id)
+	2.	Se recorrente = true, salvar regra em recurrences e gerar o próximo lançamento (ou agendar job).
+	3.	Se assinatura_servico_fixo = true, criar/atualizar item em costs (Essenciais/Assinaturas/Serviços) vinculado à transação.
+	4.	Revalidar imediatamente os estados (SWR/React Query) nas páginas:
+	•	Dashboard (Receitas Mês, Despesas Mês, Parcelas Cartão, Metas, Projeção)
+	•	Transações
+	•	Parcelas
+	•	Custos (Essenciais/Assinaturas/Serviços)
+	•	Metas
+	5.	Toast: “Lançamento criado e sincronizado.”
+
+⸻
+
+5) Integração com IA (botão “IA Chat”)
+
+Após salvar (ou no modal):
+	•	Perguntar: “Quer que eu categorize automaticamente?”
+	•	Perguntar: “Deseja marcar como recorrente/assinatura?” (se detectar padrão)
+	•	Se parcelado: “Deseja ver o cronograma das parcelas agora?”
+Implementar hooks para disparar essas sugestões e aplicar alterações.
+
+⸻
+
+6) Modelo de Dados (ajustes mínimos)
+
+Crie/ajuste as tabelas (adapte nomes se já existirem):
+
+-- Transações
+create table if not exists transactions (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null,
+  tipo text check (tipo in ('receita','despesa')) not null,
+  descricao text not null,
+  categoria text,
+  subcategoria text,
+  competencia_data date not null,
+  caixa_data date not null,
+  valor_total numeric(14,2) not null,
+  juros_multa_valor numeric(14,2) default 0,
+  forma_pagamento text check (forma_pagamento in ('pix','boleto','dinheiro','cartao_credito','cartao_debito','transferencia','outro')) not null,
+  status text check (status in ('a_pagar','pago','agendado')) default 'a_pagar',
+  assinatura_servico_fixo boolean default false,
+  categoria_especial text check (categoria_especial in ('Assinatura','Serviço','Essencial')),
+  recorrente boolean default false,
+  recorrencia_id uuid,
+  cartao_id uuid,
+  group_id uuid,
+  created_at timestamptz default now()
+);
+
+-- Parcelas
+create table if not exists installments (
+  id uuid primary key default gen_random_uuid(),
+  transaction_master_id uuid not null,
+  parcela_num integer not null,
+  parcelas_qtd integer not null,
+  valor_parcela numeric(14,2) not null,
+  vencimento date not null,
+  status text check (status in ('a_pagar','pago','atrasado')) default 'a_pagar'
+);
+
+-- Recorrências
+create table if not exists recurrences (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null,
+  tipo text check (tipo in ('mensal','semanal','anual')) not null,
+  dia_fixo integer,
+  fim date,
+  observacao text
+);
+
+-- Custos (Essenciais / Assinaturas / Serviços)
+create table if not exists costs (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null,
+  transaction_id uuid, -- vínculo com a transação
+  tipo_especial text check (tipo_especial in ('Assinatura','Serviço','Essencial')) not null,
+  ativo boolean default true,
+  valor_mensal numeric(14,2) not null,
+  comparacao_mercado jsonb,  -- opcional: {operadora: preco}
+  created_at timestamptz default now()
+);
+
+-- Cartões
+create table if not exists cards (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null,
+  nome text not null,
+  bandeira text,
+  limite_total numeric(14,2),
+  dia_fechamento integer,
+  dia_vencimento integer,
+  created_at timestamptz default now()
+);
+
+-- Metas
+create table if not exists goals (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null,
+  titulo text not null,
+  valor_objetivo numeric(14,2) not null,
+  valor_atual numeric(14,2) default 0,
+  data_meta date,
+  categoria text,
+  created_at timestamptz default now()
+);
+
+
+⸻
+
+7) Lógica essencial (pseudocódigo)
+
+onQuickAddClick() {
+  openModal();
+  setActiveTab('despesa' | 'receita' | 'meta' | 'cartao');
+}
+
+onFormaPagamentoChange(fp) {
+  showParcelas = (fp === 'cartao_credito');
+}
+
+recalcularParcelas() {
+  const base = valor_total + (juros_multa_valor || 0);
+  if (!parcelas_qtd || parcelas_qtd < 1) return;
+  if (juros_ao_mes_percent > 0) {
+    const i = juros_ao_mes_percent / 100;
+    valor_parcela = (base * i) / (1 - Math.pow(1 + i, -parcelas_qtd));
+    total = valor_parcela * parcelas_qtd;
+  } else {
+    valor_parcela = base / parcelas_qtd;
+    total = base;
+  }
+  setPreview(`${parcelas_qtd}x de R$ ${valor_parcela.toFixed(2)} — Total R$ ${total.toFixed(2)}`);
+}
+
+async function onSubmit() {
+  validateRequired();
+
+  const txMaster = await upsertTransaction(payload);
+
+  if (forma_pagamento === 'cartao_credito' && parcelas_qtd > 1) {
+    await createInstallments(txMaster.id, parcelas_qtd, valor_parcela, caixa_data);
+  }
+
+  if (recorrente) {
+    const rule = await upsertRecurrenceRule(recorrenciaPayload);
+    await scheduleNextFromRule(rule, txMaster);
+  }
+
+  if (assinatura_servico_fixo) {
+    await upsertCostFromTransaction(txMaster, categoria_especial, valor_mensal_sugerido);
+  }
+
+  revalidate(['dashboard','transactions','cards','installments','costs','goals']);
+  toast.success('Lançamento criado e sincronizado.');
+  closeModal();
+
+  promptIAAfterSave(txMaster); // sugestões: categorizar, tornar recorrente, abrir cronograma
+}
+
+
+⸻
+
+8) Aceite (QA Checklist)
+	•	Botão “+” abre Modal de Ações Rápidas (sem navegação).
+	•	Tabs coloridas (verde/receita, vermelho/despesa, roxo/meta, amarelo/cartão).
+	•	Form curto e colapsável; máscaras BRL; datas PT-BR.
+	•	Parcelas: cálculo/preview e cronograma corretos (com e sem juros).
+	•	Recorrência/Assinatura salva e aparece em Custos (Essenciais/Assinaturas/Serviços).
+	•	Dashboard/Custos/Parcelas/Metas atualizam na hora.
+	•	IA sugere categorização/recorrência/cronograma após salvar.
+	•	Mobile-first, dark theme consistente com os prints.
+
+⸻
+
+Observações finais
+	•	Não redirecionar para página de transação; tudo no modal com estados.
+	•	Reutilizar componentes visuais já existentes (botões grandes, cores fortes).
+	•	Deixe hooks utilitários para: máscaras BRL, datas, geração de parcelas, sugestão IA.
+
+⸻
+
+Se quiser, eu monto também os componentes React (Modal + Form Sections) já prontos para colar. Quer em React + Tailwind com React Hook Form?

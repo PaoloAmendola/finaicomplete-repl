@@ -15,11 +15,13 @@ import { PieChart, Pie, Cell, ResponsiveContainer } from 'recharts';
 import { mockTransactions, mockFinancialGoals, mockBills } from "@/data/mock-data";
 import { useLocation } from "wouter";
 import AIChat from "@/components/ai-chat/ai-chat";
+import QuickActionsModal from "@/components/modals/quick-actions-modal";
 
 export default function Dashboard() {
   const { toast } = useToast();
   const [, setLocation] = useLocation();
   const [currentInsight, setCurrentInsight] = useState(0);
+  const [showQuickActions, setShowQuickActions] = useState(false);
 
   // Cálculos dinâmicos baseados nos dados reais
   const calculateFinancialData = () => {
@@ -376,12 +378,19 @@ export default function Dashboard() {
       <div className="fixed bottom-20 right-4 z-50">
         <button 
           className="w-14 h-14 bg-success hover:bg-success/90 rounded-full flex items-center justify-center shadow-lg transition-all duration-200 hover:scale-105"
-          onClick={() => setLocation('/transactions')}
+          onClick={() => setShowQuickActions(true)}
           data-testid="add-transaction-fab"
         >
           <Plus className="w-6 h-6 text-black" />
         </button>
       </div>
+
+      {/* Modal de Ações Rápidas */}
+      <QuickActionsModal 
+        isOpen={showQuickActions}
+        onClose={() => setShowQuickActions(false)}
+        defaultTab="despesa"
+      />
 
       {/* Barra de Navegação Inferior - conforme referência */}
       <div className="fixed bottom-0 left-0 right-0 bg-card border-t border-border">
