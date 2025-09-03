@@ -23,10 +23,10 @@ export default function BottomNavigation() {
     <nav className="bottom-nav">
       <div className="flex justify-around items-center py-3 px-2 relative">
         <div 
-          className="tab-indicator w-1/6" 
+          className="tab-indicator" 
           style={{ 
-            left: `${getActiveIndex() * (100/6)}%`,
-            width: `${100/6}%` 
+            left: `${getActiveIndex() * (100/navItems.length)}%`,
+            width: `${100/navItems.length}%` 
           }}
         />
         {navItems.map((item, index) => {
@@ -38,9 +38,9 @@ export default function BottomNavigation() {
               key={item.path}
               onClick={() => setLocation(item.path)}
               className={cn(
-                "flex flex-col items-center py-2 px-2 transition-all duration-200 touch-target min-w-0 flex-1",
-                isActive ? "text-primary scale-105" : "text-muted-foreground",
-                "active:scale-95"
+                "flex flex-col items-center py-2 px-2 transition-all duration-200 touch-target min-w-0 flex-1 rounded-lg",
+                isActive ? "text-primary scale-105 font-semibold" : "text-muted-foreground hover:text-foreground",
+                "active:scale-95 hover:bg-accent/50"
               )}
               data-testid={item.testId}
             >

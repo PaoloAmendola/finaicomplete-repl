@@ -34,6 +34,7 @@ export default function Bills() {
   const [selectedBill, setSelectedBill] = useState<any>(null);
   const [collapsedSections, setCollapsedSections] = useState<Set<string>>(new Set());
   const [showBalance, setShowBalance] = useState(true);
+  const [isLoading, setIsLoading] = useState(false);
 
   // Calcular resumo geral
   const resumoGeral = useMemo(() => calcularResumoGeral(mockBills), []);
@@ -91,13 +92,28 @@ export default function Bills() {
     setShowPayModal(true);
   };
 
-  const handleMarkAsPaid = (billData: any) => {
-    toast({
-      title: "Conta marcada como paga",
-      description: `${selectedBill?.name} foi marcada como paga`
-    });
-    setShowPayModal(false);
-    setSelectedBill(null);
+  const handleMarkAsPaid = async (billData: any) => {
+    setIsLoading(true);
+    try {
+      // Simular processamento de pagamento
+      await new Promise(resolve => setTimeout(resolve, 800));
+      
+      toast({
+        title: "Conta marcada como paga",
+        description: `${selectedBill?.name || billData?.name} foi marcada como paga`
+      });
+      
+      setShowPayModal(false);
+      setSelectedBill(null);
+    } catch (error) {
+      toast({
+        title: "Erro ao marcar conta como paga",
+        description: "Não foi possível processar. Tente novamente.",
+        variant: "destructive"
+      });
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   const toggleSection = (sectionKey: string) => {

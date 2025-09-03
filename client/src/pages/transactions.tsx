@@ -41,6 +41,7 @@ export default function Transactions() {
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [page, setPage] = useState(1);
   const [hasMore, setHasMore] = useState(true);
+  const [showAddModal, setShowAddModal] = useState(false);
   const ITEMS_PER_PAGE = 20;
   
   const [filters, setFilters] = useState<FilterState>({

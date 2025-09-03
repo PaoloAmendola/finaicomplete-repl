@@ -3,7 +3,8 @@ import {
   CreditCard, ShoppingBag, Utensils, Calendar, Clock, Plus, Eye, EyeOff,
   ChevronDown, ChevronUp, Calculator, Edit, CheckCircle2, X, TrendingUp,
   AlertTriangle, Calendar as CalendarIcon, Filter, ArrowRight, Receipt,
-  DollarSign, Smartphone, Car, Home, Zap, Play, ShoppingCart, Star
+  DollarSign, Smartphone, Car, Home, Zap, Play, ShoppingCart, Star,
+  Wallet, Target
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";

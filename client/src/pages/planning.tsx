@@ -103,6 +103,7 @@ export default function Planning() {
   const [activeTab, setActiveTab] = useState("metas");
   const [showNewMetaModal, setShowNewMetaModal] = useState(false);
   const [showUploadModal, setShowUploadModal] = useState(false);
+  const [selectedMeta, setSelectedMeta] = useState<any>(null);
   
   // Estados do simulador
   const [salario, setSalario] = useState([4500]);
