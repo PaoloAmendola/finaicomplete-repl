@@ -373,10 +373,14 @@ export default function Dashboard() {
       </div>
 
       {/* Botão flutuante de adicionar (como na referência) */}
-      <div className="fixed bottom-20 right-4">
+      <div className="fixed bottom-20 right-4 z-50">
         <button 
-          className="w-14 h-14 bg-success rounded-full flex items-center justify-center shadow-lg"
-          onClick={() => setLocation('/transactions')}
+          className="w-14 h-14 bg-success hover:bg-success/90 rounded-full flex items-center justify-center shadow-lg transition-all duration-200 hover:scale-105"
+          onClick={() => {
+            console.log('Botão + clicado - navegando para /transactions');
+            setLocation('/transactions');
+          }}
+          data-testid="add-transaction-fab"
         >
           <Plus className="w-6 h-6 text-black" />
         </button>
