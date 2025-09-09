@@ -113,14 +113,9 @@ export const mockAPI = {
       assinatura_servico_fixo: data.assinatura_servico_fixo,
       categoria_especial: data.categoria_especial,
       recorrente: data.recorrente,
-      recorrencia_tipo: data.recorrencia_tipo,
-      dia_fixo: data.dia_fixo,
-      recorrencia_fim: data.recorrencia_fim,
+      recorrencia_id: data.recorrencia_id,
       cartao_id: data.cartao_id,
-      parcelas_qtd: data.parcelas_qtd,
-      juros_ao_mes_percent: data.juros_ao_mes_percent,
-      tags: data.tags || [],
-      observacao_recorrencia: data.observacao_recorrencia
+      tags: data.tags || []
     };
     
     mockState.transactions.push(newTransaction);

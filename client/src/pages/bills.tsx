@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { 
   Calendar, AlertTriangle, Clock, CreditCard, CheckCircle2, 
   DollarSign, Filter, ChevronDown, ChevronUp, Eye, EyeOff,
@@ -17,6 +17,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Separator } from "@/components/ui/separator";
 import { useToast } from "@/hooks/use-toast";
 import { mockBills } from "@/data/mock-data";
+import { api } from "@/lib/api";
 import { 
   calcularStatus, 
   calcularResumoGeral, 
@@ -35,9 +36,47 @@ export default function Bills() {
   const [collapsedSections, setCollapsedSections] = useState<Set<string>>(new Set());
   const [showBalance, setShowBalance] = useState(true);
   const [isLoading, setIsLoading] = useState(false);
+  const [transactions, setTransactions] = useState<any[]>([]);
+  const [isLoadingData, setIsLoadingData] = useState(true);
+
+  // Carregar transações da API
+  const loadTransactions = async () => {
+    try {
+      setIsLoadingData(true);
+      const data = await api.getTransactions();
+      setTransactions(data);
+    } catch (error) {
+      console.error("Erro ao carregar transações:", error);
+      toast({
+        title: "Erro ao carregar dados",
+        description: "Não foi possível carregar as transações.",
+        variant: "destructive"
+      });
+    } finally {
+      setIsLoadingData(false);
+    }
+  };
+
+  // Carregar dados na inicialização
+  useEffect(() => {
+    loadTransactions();
+  }, []);
 
   // Calcular resumo geral
   const resumoGeral = useMemo(() => calcularResumoGeral(mockBills), []);
+
+  // Separar transações por status
+  const pendingTransactions = useMemo(() => {
+    return transactions.filter((t: any) => 
+      t.status === 'a_pagar' || t.isPending === true
+    );
+  }, [transactions]);
+
+  const scheduledTransactions = useMemo(() => {
+    return transactions.filter((t: any) => 
+      t.status === 'agendado' || t.isScheduled === true
+    );
+  }, [transactions]);
 
   // Calcular bills com status
   const billsWithStatus = useMemo(() => {
@@ -114,6 +153,46 @@ export default function Bills() {
     } finally {
       setIsLoading(false);
     }
+  };
+
+  // Pagar transação pendente
+  const handlePayTransaction = async (transaction: any) => {
+    setIsLoading(true);
+    try {
+      await api.payTransaction(transaction.id);
+      
+      toast({
+        title: "Transação paga com sucesso",
+        description: `${transaction.description} foi marcada como paga`
+      });
+      
+      // Recarregar dados
+      await loadTransactions();
+    } catch (error) {
+      console.error("Erro ao pagar transação:", error);
+      toast({
+        title: "Erro ao processar pagamento",
+        description: "Não foi possível processar. Tente novamente.",
+        variant: "destructive"
+      });
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  // Calcular juros e multas para transações vencidas
+  const calcularJurosMulta = (transaction: any) => {
+    const hoje = new Date();
+    const dataVencimento = new Date(transaction.dueDate || transaction.date);
+    const diasAtraso = Math.floor((hoje.getTime() - dataVencimento.getTime()) / (1000 * 60 * 60 * 24));
+    
+    if (diasAtraso <= 0) return { juros: 0, multa: 0, diasAtraso: 0 };
+    
+    const valor = parseFloat(transaction.amount);
+    const multa = valor * 0.02; // 2% de multa
+    const juros = valor * 0.001 * diasAtraso; // 0.1% ao dia
+    
+    return { juros, multa, diasAtraso };
   };
 
   const toggleSection = (sectionKey: string) => {
@@ -368,6 +447,140 @@ export default function Bills() {
           </CardContent>
         </Card>
       </div>
+
+      {/* Seções de Transações Pendentes e Agendadas */}
+      {!isLoadingData && (pendingTransactions.length > 0 || scheduledTransactions.length > 0) && (
+        <div className="space-y-6 mb-8">
+          {/* Transações A Pagar */}
+          {pendingTransactions.length > 0 && (
+            <Card>
+              <CardHeader>
+                <CardTitle className="text-lg font-semibold flex items-center gap-2">
+                  <Clock className="w-5 h-5 text-warning" />
+                  Transações A Pagar ({pendingTransactions.length})
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-3">
+                  {pendingTransactions.map((transaction: any) => {
+                    const jurosMulta = calcularJurosMulta(transaction);
+                    const isOverdue = jurosMulta.diasAtraso > 0;
+                    
+                    return (
+                      <div key={transaction.id} className={`p-4 rounded-lg border ${
+                        isOverdue ? 'bg-danger/5 border-danger/20' : 'bg-muted/50 border-border'
+                      }`}>
+                        <div className="flex items-center justify-between">
+                          <div className="flex-1">
+                            <div className="flex items-center gap-3 mb-2">
+                              <h4 className="font-medium">{transaction.description}</h4>
+                              <Badge variant="outline" className="text-xs">
+                                {transaction.category}
+                              </Badge>
+                              {isOverdue && (
+                                <Badge variant="destructive" className="text-xs">
+                                  {jurosMulta.diasAtraso} dia(s) em atraso
+                                </Badge>
+                              )}
+                            </div>
+                            <div className="flex items-center gap-4 text-sm text-muted-foreground">
+                              <span>Vencimento: {new Date(transaction.dueDate || transaction.date).toLocaleDateString('pt-BR')}</span>
+                              <span>Valor original: R$ {parseFloat(transaction.amount).toFixed(2)}</span>
+                              {isOverdue && (
+                                <>
+                                  <span className="text-danger">Juros: R$ {jurosMulta.juros.toFixed(2)}</span>
+                                  <span className="text-danger">Multa: R$ {jurosMulta.multa.toFixed(2)}</span>
+                                </>
+                              )}
+                            </div>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <div className="text-right mr-4">
+                              <p className="text-lg font-bold">
+                                R$ {(parseFloat(transaction.amount) + jurosMulta.juros + jurosMulta.multa).toFixed(2)}
+                              </p>
+                              {isOverdue && (
+                                <p className="text-xs text-danger">Total com correção</p>
+                              )}
+                            </div>
+                            <Button
+                              size="sm"
+                              variant={isOverdue ? "destructive" : "default"}
+                              onClick={() => handlePayTransaction(transaction)}
+                              disabled={isLoading}
+                              data-testid={`pay-transaction-${transaction.id}`}
+                            >
+                              {isLoading ? "..." : "Pagar"}
+                            </Button>
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </CardContent>
+            </Card>
+          )}
+
+          {/* Transações Agendadas */}
+          {scheduledTransactions.length > 0 && (
+            <Card>
+              <CardHeader>
+                <CardTitle className="text-lg font-semibold flex items-center gap-2">
+                  <Calendar className="w-5 h-5 text-info" />
+                  Transações Agendadas ({scheduledTransactions.length})
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-3">
+                  {scheduledTransactions.map((transaction: any) => {
+                    const dataVencimento = new Date(transaction.dueDate || transaction.date);
+                    const diasRestantes = Math.ceil((dataVencimento.getTime() - new Date().getTime()) / (1000 * 60 * 60 * 24));
+                    
+                    return (
+                      <div key={transaction.id} className="p-4 rounded-lg border bg-info/5 border-info/20">
+                        <div className="flex items-center justify-between">
+                          <div className="flex-1">
+                            <div className="flex items-center gap-3 mb-2">
+                              <h4 className="font-medium">{transaction.description}</h4>
+                              <Badge variant="outline" className="text-xs">
+                                {transaction.category}
+                              </Badge>
+                              <Badge variant="secondary" className="text-xs">
+                                {diasRestantes > 0 ? `${diasRestantes} dias restantes` : 'Vence hoje'}
+                              </Badge>
+                            </div>
+                            <div className="flex items-center gap-4 text-sm text-muted-foreground">
+                              <span>Data programada: {dataVencimento.toLocaleDateString('pt-BR')}</span>
+                              <span>Método: {transaction.paymentMethod || transaction.forma_pagamento}</span>
+                            </div>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <div className="text-right mr-4">
+                              <p className="text-lg font-bold text-info">
+                                R$ {parseFloat(transaction.amount).toFixed(2)}
+                              </p>
+                            </div>
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              onClick={() => handlePayTransaction(transaction)}
+                              disabled={isLoading}
+                              data-testid={`pay-scheduled-${transaction.id}`}
+                            >
+                              {isLoading ? "..." : "Pagar Agora"}
+                            </Button>
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </CardContent>
+            </Card>
+          )}
+        </div>
+      )}
 
       {/* Tabs de navegação */}
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
