@@ -92,7 +92,7 @@ export default function Dashboard() {
 
     // Análise de gastos por categoria
     const categorySpending = financialData.expenseCategories || [];
-    const topCategory = categorySpending.reduce((max, cat) => 
+    const topCategory = categorySpending.reduce((max: any, cat: any) => 
       cat.value > (max?.value || 0) ? cat : max, null);
 
     if (topCategory) {
@@ -126,15 +126,15 @@ export default function Dashboard() {
     }
 
     // Análise de metas
-    const activeGoals = (financialData.goals || []).filter(g => g.isActive);
+    const activeGoals = (financialData.goals || []).filter((g: any) => g.isActive);
     if (activeGoals.length > 0) {
-      const goalProgress = activeGoals.map(goal => {
+      const goalProgress = activeGoals.map((goal: any) => {
         const current = parseFloat(goal.currentAmount || '0');
         const target = parseFloat(goal.targetAmount || '1');
         return { ...goal, progress: (current / target) * 100 };
       });
 
-      const nearCompletion = goalProgress.filter(g => g.progress >= 80);
+      const nearCompletion = goalProgress.filter((g: any) => g.progress >= 80);
       if (nearCompletion.length > 0) {
         insights.push({
           type: "info",
@@ -157,11 +157,11 @@ export default function Dashboard() {
     const fiveDaysFromNow = new Date(today.getTime() + 5 * 24 * 60 * 60 * 1000);
 
     return financialData.bills
-      .filter(bill => {
+      .filter((bill: any) => {
         const dueDate = new Date(bill.dueDate);
         return dueDate >= today && dueDate <= fiveDaysFromNow && bill.status !== 'paid';
       })
-      .sort((a, b) => new Date(a.dueDate).getTime() - new Date(b.dueDate).getTime())
+      .sort((a: any, b: any) => new Date(a.dueDate).getTime() - new Date(b.dueDate).getTime())
       .slice(0, 5);
   }, [financialData.bills]);
 
@@ -170,7 +170,7 @@ export default function Dashboard() {
     const alerts = [];
 
     // Contas vencidas
-    const overdueBills = (financialData.bills || []).filter(bill => {
+    const overdueBills = (financialData.bills || []).filter((bill: any) => {
       const dueDate = new Date(bill.dueDate);
       return dueDate < new Date() && bill.status !== 'paid';
     });
@@ -186,7 +186,7 @@ export default function Dashboard() {
 
     // Limite do cartão
     const cards = financialData.cards || [];
-    const highUsageCards = cards.filter(card => {
+    const highUsageCards = cards.filter((card: any) => {
       const used = card.currentBill || 0;
       const limit = card.limit || 1;
       return (used / limit) > 0.8;
@@ -386,7 +386,7 @@ export default function Dashboard() {
               <div className="flex-1">
                 <p className="text-xs font-medium text-muted-foreground mb-1">METAS ATIVAS</p>
                 <p className="text-2xl font-bold" style={{ color: '#A020F0' }}>
-                  {(financialData.goals || []).filter(g => g.isActive).length} metas
+                  {(financialData.goals || []).filter((g: any) => g.isActive).length} metas
                 </p>
                 <p className="text-xs text-muted-foreground">73% progresso médio</p>
               </div>
@@ -424,7 +424,7 @@ export default function Dashboard() {
           </CardHeader>
           <CardContent>
             <div className="space-y-3">
-              {upcomingBills.map((bill, index) => {
+              {upcomingBills.map((bill: any, index: number) => {
                 const daysLeft = Math.ceil((new Date(bill.dueDate).getTime() - new Date().getTime()) / (1000 * 60 * 60 * 24));
                 const urgency = daysLeft <= 1 ? 'danger' : daysLeft <= 2 ? 'warning' : 'info';
                 
