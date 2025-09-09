@@ -26,6 +26,7 @@ import {
   Loader2
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { formAPI } from "@/lib/api";
 
 // Schema de validação
 const transactionSchema = z.object({
@@ -142,16 +143,39 @@ export default function TransactionForm({ type, onSuccess, onCancel }: Transacti
   const onSubmit = async (data: TransactionFormData) => {
     setIsLoading(true);
     try {
-      // Simular salvamento
-      await new Promise(resolve => setTimeout(resolve, 1000));
+      // Calcular valor da parcela se necessário
+      const { valorParcela } = calcularParcelas();
+      
+      // Preparar dados para API
+      const transactionData = {
+        ...data,
+        tipo: type,
+        valor_parcela: watchFormaPagamento === "cartao_credito" ? valorParcela : undefined
+      };
+      
+      // Salvar usando API unificada
+      const result = await formAPI.saveTransaction(transactionData);
+      
+      let description = `${data.descricao} foi registrada e sincronizada.`;
+      
+      // Mostrar sugestões da IA se disponíveis
+      if (result.aiSuggestions) {
+        if (result.aiSuggestions.isRecurring) {
+          description += " A IA detectou que pode ser uma despesa recorrente.";
+        }
+        if (result.aiSuggestions.isSubscription) {
+          description += " Parece ser uma assinatura.";
+        }
+      }
       
       toast({
         title: `${type === 'receita' ? 'Receita' : 'Despesa'} criada com sucesso`,
-        description: `${data.descricao} foi registrada e sincronizada.`,
+        description,
       });
       
       onSuccess();
     } catch (error) {
+      console.error("Erro ao salvar transação:", error);
       toast({
         title: "Erro ao salvar",
         description: "Não foi possível salvar a transação. Tente novamente.",

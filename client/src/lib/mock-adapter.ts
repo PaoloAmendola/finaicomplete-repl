@@ -3,7 +3,14 @@
  * ⚠️ Dados não persistem entre reloads - apenas para prototipagem
  */
 
-import { mockTransactions, mockCards, mockBills, mockFinancialGoals } from "@/data/mock-data";
+import { mockTransactions, mockBills, mockFinancialGoals } from "@/data/mock-data";
+
+// Mock cards para o estado inicial
+const mockCards = [
+  { id: "1", nome: "Nubank", bandeira: "Mastercard", limite_total: 5000, dia_fechamento: 5, dia_vencimento: 12 },
+  { id: "2", nome: "Inter", bandeira: "Visa", limite_total: 3000, dia_fechamento: 3, dia_vencimento: 10 },
+  { id: "3", nome: "Itaú", bandeira: "Visa", limite_total: 8000, dia_fechamento: 10, dia_vencimento: 15 }
+];
 
 // Estado global em memória
 let mockState = {
@@ -75,12 +82,16 @@ export const mockAPI = {
     await delay();
     
     const newTransaction = {
-      ...data,
       id: Date.now().toString(),
-      type: data.tipo === "receita" ? "income" : "expense",
+      description: data.descricao,
       amount: data.valor_total.toString(),
-      date: data.caixa_data,
-      created_at: new Date().toISOString()
+      category: data.categoria,
+      type: data.tipo === "receita" ? "income" : "expense",
+      account: "Conta Principal",
+      date: new Date(data.caixa_data),
+      createdAt: new Date(),
+      // Campos extras do formulário
+      ...data
     };
     
     mockState.transactions.push(newTransaction);
@@ -141,10 +152,16 @@ export const mockAPI = {
     await delay();
     
     const newGoal = {
-      ...data,
       id: Date.now().toString(),
-      valor_atual: data.valor_inicial || 0,
-      created_at: new Date().toISOString()
+      name: data.titulo,
+      category: data.categoria_meta,
+      createdAt: new Date(),
+      targetAmount: data.valor_objetivo.toString(),
+      currentAmount: (data.valor_inicial || 0).toString(),
+      deadline: data.data_meta ? new Date(data.data_meta) : null,
+      isActive: true,
+      // Campos extras
+      ...data
     };
     
     mockState.goals.push(newGoal);
@@ -226,8 +243,7 @@ export const mockAPI = {
     if (index !== -1) {
       mockState.bills[index] = { 
         ...mockState.bills[index], 
-        status,
-        updated_at: new Date().toISOString()
+        status
       };
       return mockState.bills[index];
     }

@@ -62,6 +62,7 @@ export default function QuickActionsModal({
       <DialogContent 
         className="w-full h-full sm:max-w-2xl sm:max-h-[90vh] p-0 gap-0 bg-background border-0 rounded-none sm:rounded-lg overflow-hidden"
         data-testid="quick-actions-modal"
+        aria-describedby="quick-actions-description"
       >
         {/* Header */}
         <DialogHeader className="p-4 pb-0 flex flex-row items-center justify-between space-y-0">
@@ -76,6 +77,11 @@ export default function QuickActionsModal({
             <X className="w-5 h-5" />
           </Button>
         </DialogHeader>
+        
+        {/* Hidden description for accessibility */}
+        <p id="quick-actions-description" className="sr-only">
+          Modal para criar rapidamente receitas, despesas, metas ou cartões de crédito
+        </p>
 
         {/* Tabs Navigation */}
         <div className="px-4 pb-4">
