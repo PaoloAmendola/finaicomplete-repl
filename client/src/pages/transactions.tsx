@@ -122,9 +122,9 @@ export default function Transactions() {
   const filteredAndSortedTransactions = useMemo(() => {
     let filtered = transactions.filter((transaction) => {
       // Search filter
-      const matchesSearch = transaction.description.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                           transaction.category.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                           transaction.account.toLowerCase().includes(searchTerm.toLowerCase());
+      const matchesSearch = transaction.description?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                           transaction.category?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                           transaction.account?.toLowerCase().includes(searchTerm.toLowerCase());
       
       // Period filter
       let matchesPeriod = true;
@@ -188,7 +188,7 @@ export default function Transactions() {
     });
 
     return filtered;
-  }, [searchTerm, filters, sortBy, sortOrder]);
+  }, [transactions, searchTerm, filters, sortBy, sortOrder]);
 
   const groupedTransactions = useMemo(() => {
     const groups: { [key: string]: typeof transactions } = {};
