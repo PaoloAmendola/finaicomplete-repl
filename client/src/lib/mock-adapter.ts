@@ -81,6 +81,8 @@ export const mockAPI = {
   async createTransaction(data: Transaction) {
     await delay();
     
+    const transactionStatus = data.status || "a_pagar";
+    
     const newTransaction = {
       id: Date.now().toString(),
       description: data.descricao,
@@ -91,16 +93,34 @@ export const mockAPI = {
       date: new Date(data.caixa_data),
       createdAt: new Date(),
       // IMPORTANTE: Preservar status original
-      status: data.status || "a_pagar",
+      status: transactionStatus,
       dueDate: data.caixa_data, // Data de vencimento
       competencyDate: data.competencia_data, // Data de competência
       paymentMethod: data.forma_pagamento,
       // Campos para controle de pagamento
-      isPaid: data.status === "pago",
-      isScheduled: data.status === "agendado",
-      isPending: data.status === "a_pagar",
-      // Campos extras do formulário
-      ...data
+      isPaid: transactionStatus === "pago",
+      isScheduled: transactionStatus === "agendado",
+      isPending: transactionStatus === "a_pagar",
+      // Campos extras do formulário (sem duplicar status)
+      descricao: data.descricao,
+      categoria: data.categoria,
+      subcategoria: data.subcategoria,
+      competencia_data: data.competencia_data,
+      caixa_data: data.caixa_data,
+      valor_total: data.valor_total,
+      juros_multa_valor: data.juros_multa_valor,
+      forma_pagamento: data.forma_pagamento,
+      assinatura_servico_fixo: data.assinatura_servico_fixo,
+      categoria_especial: data.categoria_especial,
+      recorrente: data.recorrente,
+      recorrencia_tipo: data.recorrencia_tipo,
+      dia_fixo: data.dia_fixo,
+      recorrencia_fim: data.recorrencia_fim,
+      cartao_id: data.cartao_id,
+      parcelas_qtd: data.parcelas_qtd,
+      juros_ao_mes_percent: data.juros_ao_mes_percent,
+      tags: data.tags || [],
+      observacao_recorrencia: data.observacao_recorrencia
     };
     
     mockState.transactions.push(newTransaction);
@@ -262,10 +282,11 @@ export const mockAPI = {
   // === ATUALIZAR STATUS DE TRANSAÇÃO ===
   async updateTransactionStatus(id: string, status: string) {
     await delay();
-    const index = mockState.transactions.findIndex(t => t.id === id);
+    const index = mockState.transactions.findIndex((t: any) => t.id === id);
     if (index !== -1) {
+      const transaction = mockState.transactions[index] as any;
       mockState.transactions[index] = { 
-        ...mockState.transactions[index], 
+        ...transaction, 
         status,
         isPaid: status === "pago",
         isScheduled: status === "agendado", 
@@ -298,7 +319,7 @@ export const mockAPI = {
     const currentYear = now.getFullYear();
     
     // Filtrar apenas transações PAGAS para cálculos de saldo
-    const paidTransactions = mockState.transactions.filter(t => 
+    const paidTransactions = mockState.transactions.filter((t: any) => 
       t.status === 'pago' || t.isPaid === true || (!t.status && !t.isPaid && !t.isPending && !t.isScheduled)
     );
     
@@ -326,20 +347,20 @@ export const mockAPI = {
       .reduce((sum, t) => sum + Math.abs(parseFloat(t.amount)), 0);
     
     // Separar transações pendentes e agendadas
-    const pendingTransactions = mockState.transactions.filter(t => 
+    const pendingTransactions = mockState.transactions.filter((t: any) => 
       t.status === 'a_pagar' || t.isPending === true
     );
     
-    const scheduledTransactions = mockState.transactions.filter(t => 
+    const scheduledTransactions = mockState.transactions.filter((t: any) => 
       t.status === 'agendado' || t.isScheduled === true
     );
     
     // Calcular categorias de despesas (apenas pagas)
     const expenseCategories = currentMonthTransactions
-      .filter(t => t.type === 'expense')
-      .reduce((acc: any[], t) => {
+      .filter((t: any) => t.type === 'expense')
+      .reduce((acc: any[], t: any) => {
         const category = t.category || 'Outros';
-        const existing = acc.find(c => c.name === category);
+        const existing = acc.find((c: any) => c.name === category);
         if (existing) {
           existing.value += Math.abs(parseFloat(t.amount));
         } else {

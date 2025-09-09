@@ -376,37 +376,45 @@ export default function Dashboard() {
           </CardContent>
         </Card>
 
-        {/* METAS ATIVAS */}
-        <Card>
+        {/* A PAGAR */}
+        <Card className="cursor-pointer hover:bg-muted/50 transition-colors" onClick={() => setLocation('/bills')}>
           <CardContent className="p-4">
             <div className="flex items-start gap-3">
-              <div className="w-8 h-8 rounded-full flex items-center justify-center" style={{ backgroundColor: 'rgba(160, 32, 240, 0.2)' }}>
-                <Target className="w-4 h-4" style={{ color: '#A020F0' }} />
+              <div className="w-8 h-8 bg-warning/20 rounded-full flex items-center justify-center">
+                <Clock className="w-4 h-4 text-warning" />
               </div>
               <div className="flex-1">
-                <p className="text-xs font-medium text-muted-foreground mb-1">METAS ATIVAS</p>
-                <p className="text-2xl font-bold" style={{ color: '#A020F0' }}>
-                  {(financialData.goals || []).filter((g: any) => g.isActive).length} metas
+                <p className="text-xs font-medium text-muted-foreground mb-1">A PAGAR</p>
+                <p className="text-2xl font-bold text-warning">
+                  {(financialData.pendingTransactions || []).length}
                 </p>
-                <p className="text-xs text-muted-foreground">73% progresso médio</p>
+                <p className="text-xs text-muted-foreground">
+                  R$ {(financialData.pendingTransactions || [])
+                    .reduce((sum: number, t: any) => sum + Math.abs(parseFloat(t.amount || '0')), 0)
+                    .toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+                </p>
               </div>
             </div>
           </CardContent>
         </Card>
 
-        {/* CARTÕES */}
-        <Card>
+        {/* AGENDADAS */}
+        <Card className="cursor-pointer hover:bg-muted/50 transition-colors" onClick={() => setLocation('/bills')}>
           <CardContent className="p-4">
             <div className="flex items-start gap-3">
-              <div className="w-8 h-8 bg-warning/20 rounded-full flex items-center justify-center">
-                <CreditCard className="w-4 h-4 text-warning" />
+              <div className="w-8 h-8 bg-info/20 rounded-full flex items-center justify-center">
+                <Calendar className="w-4 h-4 text-info" />
               </div>
               <div className="flex-1">
-                <p className="text-xs font-medium text-muted-foreground mb-1">CARTÕES</p>
-                <p className="text-2xl font-bold text-warning">
-                  {(financialData.cards || []).length} ativos
+                <p className="text-xs font-medium text-muted-foreground mb-1">AGENDADAS</p>
+                <p className="text-2xl font-bold text-info">
+                  {(financialData.scheduledTransactions || []).length}
                 </p>
-                <p className="text-xs text-muted-foreground">67% limite usado</p>
+                <p className="text-xs text-muted-foreground">
+                  R$ {(financialData.scheduledTransactions || [])
+                    .reduce((sum: number, t: any) => sum + Math.abs(parseFloat(t.amount || '0')), 0)
+                    .toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+                </p>
               </div>
             </div>
           </CardContent>
