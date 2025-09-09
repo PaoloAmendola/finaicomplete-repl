@@ -11,6 +11,8 @@ import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogDescription } from "@/components/ui/dialog";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { useForm } from "react-hook-form";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Slider } from "@/components/ui/slider";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -58,6 +60,8 @@ export default function Transactions() {
   });
 
   const [savedFilters, setSavedFilters] = useState<Array<{name: string, filters: FilterState}>>([]);
+  const [editingTransaction, setEditingTransaction] = useState<any>(null);
+  const [showEditModal, setShowEditModal] = useState(false);
 
   const periodPresets = [
     { id: "today", label: "Hoje" },
@@ -268,11 +272,77 @@ export default function Transactions() {
     }
   };
 
-  const handleSwipeAction = (transactionId: string, action: "edit" | "duplicate" | "delete" | "archive") => {
-    toast({
-      title: `${action} transação`,
-      description: `Transação ${transactionId} - ${action} (em desenvolvimento)`
-    });
+  const handleSwipeAction = async (transactionId: string, action: "edit" | "duplicate" | "delete" | "archive") => {
+    const transaction = transactions.find(t => t.id === transactionId);
+    
+    if (action === "edit") {
+      setEditingTransaction(transaction);
+      setShowEditModal(true);
+    } else if (action === "duplicate") {
+      if (transaction) {
+        try {
+          const duplicated = {
+            ...transaction,
+            id: undefined,
+            description: `${transaction.description} (Cópia)`,
+            date: new Date().toISOString()
+          };
+          await api.createTransaction(duplicated);
+          await loadTransactions();
+          toast({
+            title: "Transação duplicada",
+            description: "Transação duplicada com sucesso"
+          });
+        } catch (error) {
+          toast({
+            title: "Erro ao duplicar",
+            description: "Não foi possível duplicar a transação",
+            variant: "destructive"
+          });
+        }
+      }
+    } else if (action === "delete") {
+      if (confirm("Tem certeza que deseja excluir esta transação?")) {
+        try {
+          await api.deleteTransaction(transactionId);
+          await loadTransactions();
+          toast({
+            title: "Transação excluída",
+            description: "Transação excluída com sucesso"
+          });
+        } catch (error) {
+          toast({
+            title: "Erro ao excluir",
+            description: "Não foi possível excluir a transação",
+            variant: "destructive"
+          });
+        }
+      }
+    } else {
+      toast({
+        title: `${action} transação`,
+        description: `Função ${action} em desenvolvimento`
+      });
+    }
+  };
+
+  const handleEditTransaction = async (formData: any) => {
+    try {
+      await api.updateTransaction(editingTransaction.id, formData);
+      await loadTransactions();
+      setShowEditModal(false);
+      setEditingTransaction(null);
+      toast({
+        title: "Transação atualizada",
+        description: "Transação atualizada com sucesso"
+      });
+    } catch (error) {
+      toast({
+        title: "Erro ao atualizar",
+        description: "Não foi possível atualizar a transação",
+        variant: "destructive"
+      });
+    }
   };
 
   const handleRefresh = useCallback(async () => {
@@ -1052,6 +1122,278 @@ export default function Transactions() {
           </div>
         )}
       </div>
+
+      {/* Modal de Edição de Transação */}
+      <Dialog open={showEditModal} onOpenChange={setShowEditModal}>
+        <DialogContent className="max-w-md max-h-[90vh]">
+          <DialogHeader>
+            <DialogTitle>Editar Transação</DialogTitle>
+            <DialogDescription>
+              Altere os dados da transação conforme necessário.
+            </DialogDescription>
+          </DialogHeader>
+          {editingTransaction && (
+            <EditTransactionForm 
+              transaction={editingTransaction}
+              onSave={handleEditTransaction}
+              onCancel={() => {
+                setShowEditModal(false);
+                setEditingTransaction(null);
+              }}
+            />
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
+  );
+}
+
+// Componente de Formulário de Edição
+function EditTransactionForm({ transaction, onSave, onCancel }: any) {
+  const form = useForm({
+    defaultValues: {
+      description: transaction.description || '',
+      amount: Math.abs(parseFloat(transaction.amount)).toString(),
+      category: transaction.category || '',
+      type: transaction.type || 'expense',
+      account: transaction.account || '',
+      date: transaction.date ? new Date(transaction.date).toISOString().split('T')[0] : '',
+      status: transaction.status || 'paid',
+      paymentMethod: transaction.paymentMethod || 'credit_card'
+    }
+  });
+
+  const categories = [
+    "Alimentação", "Transporte", "Moradia", "Saúde", 
+    "Entretenimento", "Compras", "Educação", "Salário"
+  ];
+
+  const accounts = [
+    "Conta Corrente", "Poupança", "Cartão de Crédito", "Investimentos"
+  ];
+
+  const paymentMethods = [
+    { value: "credit_card", label: "Cartão de Crédito" },
+    { value: "debit_card", label: "Cartão de Débito" },
+    { value: "pix", label: "PIX" },
+    { value: "bank_transfer", label: "Transferência" },
+    { value: "cash", label: "Dinheiro" },
+    { value: "boleto", label: "Boleto" }
+  ];
+
+  const statusOptions = [
+    { value: "paid", label: "Pago" },
+    { value: "pending", label: "Pendente" },
+    { value: "overdue", label: "Vencido" },
+    { value: "scheduled", label: "Agendado" }
+  ];
+
+  const onSubmit = (data: any) => {
+    const updatedData = {
+      ...data,
+      amount: data.type === 'income' ? data.amount : `-${data.amount}`
+    };
+    onSave(updatedData);
+  };
+
+  return (
+    <ScrollArea className="max-h-[60vh]">
+      <Form {...form}>
+        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 p-1">
+          <FormField
+            control={form.control}
+            name="description"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Descrição</FormLabel>
+                <FormControl>
+                  <Input 
+                    placeholder="Descrição da transação"
+                    {...field}
+                    data-testid="edit-description"
+                  />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+
+          <div className="grid grid-cols-2 gap-4">
+            <FormField
+              control={form.control}
+              name="amount"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Valor</FormLabel>
+                  <FormControl>
+                    <Input 
+                      type="number" 
+                      step="0.01"
+                      placeholder="0,00"
+                      {...field}
+                      data-testid="edit-amount"
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <FormField
+              control={form.control}
+              name="type"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Tipo</FormLabel>
+                  <Select onValueChange={field.onChange} defaultValue={field.value}>
+                    <FormControl>
+                      <SelectTrigger data-testid="edit-type">
+                        <SelectValue />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      <SelectItem value="income">Receita</SelectItem>
+                      <SelectItem value="expense">Despesa</SelectItem>
+                    </SelectContent>
+                  </Select>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+          </div>
+
+          <FormField
+            control={form.control}
+            name="category"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Categoria</FormLabel>
+                <Select onValueChange={field.onChange} defaultValue={field.value}>
+                  <FormControl>
+                    <SelectTrigger data-testid="edit-category">
+                      <SelectValue />
+                    </SelectTrigger>
+                  </FormControl>
+                  <SelectContent>
+                    {categories.map((category) => (
+                      <SelectItem key={category} value={category}>
+                        {category}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+
+          <div className="grid grid-cols-2 gap-4">
+            <FormField
+              control={form.control}
+              name="account"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Conta</FormLabel>
+                  <Select onValueChange={field.onChange} defaultValue={field.value}>
+                    <FormControl>
+                      <SelectTrigger data-testid="edit-account">
+                        <SelectValue />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      {accounts.map((account) => (
+                        <SelectItem key={account} value={account}>
+                          {account}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <FormField
+              control={form.control}
+              name="date"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Data</FormLabel>
+                  <FormControl>
+                    <Input 
+                      type="date"
+                      {...field}
+                      data-testid="edit-date"
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+          </div>
+
+          <div className="grid grid-cols-2 gap-4">
+            <FormField
+              control={form.control}
+              name="status"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Status</FormLabel>
+                  <Select onValueChange={field.onChange} defaultValue={field.value}>
+                    <FormControl>
+                      <SelectTrigger data-testid="edit-status">
+                        <SelectValue />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      {statusOptions.map((status) => (
+                        <SelectItem key={status.value} value={status.value}>
+                          {status.label}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <FormField
+              control={form.control}
+              name="paymentMethod"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Pagamento</FormLabel>
+                  <Select onValueChange={field.onChange} defaultValue={field.value}>
+                    <FormControl>
+                      <SelectTrigger data-testid="edit-payment-method">
+                        <SelectValue />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      {paymentMethods.map((method) => (
+                        <SelectItem key={method.value} value={method.value}>
+                          {method.label}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+          </div>
+
+          <div className="flex justify-between pt-4 border-t">
+            <Button type="button" variant="outline" onClick={onCancel}>
+              Cancelar
+            </Button>
+            <Button type="submit" data-testid="save-transaction">
+              Salvar Alterações
+            </Button>
+          </div>
+        </form>
+      </Form>
+    </ScrollArea>
   );
 }

@@ -306,16 +306,32 @@ export const mockAPI = {
   // === PAGAR PARCELA INDIVIDUAL ===
   async payInstallment(id: string) {
     await delay();
+    
+    // Importar dados das compras parceladas
+    const { mockComprasParceladas } = await import("@/data/mock-data");
+    
+    // Buscar nas parcelas das compras mock
+    for (const compra of mockComprasParceladas) {
+      const parcela = compra.parcelas.find((p: any) => p.id === id);
+      if (parcela) {
+        parcela.status = "pago";
+        parcela.paidAt = new Date().toISOString();
+        return parcela;
+      }
+    }
+    
+    // Buscar também no estado interno se existir
     const index = mockState.installments.findIndex((i: any) => i.id === id);
     if (index !== -1) {
       const installment = mockState.installments[index] as any;
       mockState.installments[index] = { 
         ...installment, 
         status: "pago",
-        paidAt: new Date()
+        paidAt: new Date().toISOString()
       };
       return mockState.installments[index];
     }
+    
     throw new Error("Parcela não encontrada");
   },
 
