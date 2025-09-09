@@ -173,7 +173,10 @@ export default function TransactionForm({ type, onSuccess, onCancel }: Transacti
         description,
       });
       
-      onSuccess();
+      // Pequeno delay para garantir que a transação foi salva
+      setTimeout(() => {
+        onSuccess();
+      }, 100);
     } catch (error) {
       console.error("Erro ao salvar transação:", error);
       toast({
