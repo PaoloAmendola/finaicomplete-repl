@@ -19,6 +19,7 @@ import Parceladas from "@/pages/parceladas";
 import Planning from "@/pages/planning";
 import Bills from "@/pages/bills";
 import FixedCosts from "@/pages/fixed-costs";
+import Chat from "@/pages/chat";
 import BottomNavigation from "@/components/layout/bottom-navigation";
 import Header from "@/components/layout/header";
 import { TransactionModal } from "@/components/modals/transaction-modal";
@@ -36,6 +37,7 @@ function Router() {
       <Route path="/planning" component={Planning} />
       <Route path="/bills" component={Bills} />
       <Route path="/fixed-costs" component={FixedCosts} />
+      <Route path="/chat" component={Chat} />
       <Route component={NotFound} />
     </Switch>
   );

@@ -1,5 +1,5 @@
 import { useLocation } from "wouter";
-import { Home, List, Wallet, CreditCard, Target, Repeat, Calendar } from "lucide-react";
+import { Home, List, Wallet, CreditCard, Target, Repeat, Calendar, MessageSquare } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const navItems = [
@@ -7,8 +7,8 @@ const navItems = [
   { path: "/transactions", icon: List, label: "Transações", testId: "nav-transactions" },
   { path: "/accounts", icon: Wallet, label: "Contas", testId: "nav-accounts" },
   { path: "/parceladas", icon: Calendar, label: "Parceladas", testId: "nav-installments" },
-  { path: "/fixed-costs", icon: Repeat, label: "Custos Fixos", testId: "nav-fixed-costs" },
   { path: "/planning", icon: Target, label: "Planejamento", testId: "nav-planning" },
+  { path: "/chat", icon: MessageSquare, label: "IA Chat", testId: "nav-chat" },
 ];
 
 export default function BottomNavigation() {
