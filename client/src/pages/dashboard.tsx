@@ -31,7 +31,7 @@ import { Separator } from "@/components/ui/separator";
 import { useToast } from "@/hooks/use-toast";
 import QuickActionsModal from "@/components/modals/quick-actions-modal";
 import { api } from "@/lib/api";
-import { PieChart as RechartsPieChart, Pie, Cell, ResponsiveContainer, LineChart, Line, XAxis, YAxis, Tooltip } from "recharts";
+import { PieChart as RechartsPieChart, Pie, Cell, ResponsiveContainer } from "recharts";
 
 export default function Dashboard() {
   const { toast } = useToast();
@@ -214,29 +214,6 @@ export default function Dashboard() {
     return alerts;
   }, [financialData]);
 
-  // Dados para gráfico de fluxo de caixa (últimos 6 meses)
-  const cashFlowData = useMemo(() => {
-    const months = [];
-    const today = new Date();
-    
-    for (let i = 5; i >= 0; i--) {
-      const month = new Date(today.getFullYear(), today.getMonth() - i, 1);
-      const monthName = month.toLocaleDateString('pt-BR', { month: 'short' });
-      
-      // Simular dados baseados no mês atual (será substituído por dados reais)
-      const income = financialData.monthlyIncome * (0.8 + Math.random() * 0.4);
-      const expenses = financialData.monthlyExpenses * (0.8 + Math.random() * 0.4);
-      
-      months.push({
-        month: monthName,
-        receitas: income,
-        despesas: expenses,
-        saldo: income - expenses
-      });
-    }
-    
-    return months;
-  }, [financialData]);
 
   if (isLoading) {
     return (
@@ -508,31 +485,181 @@ export default function Dashboard() {
         </Card>
       )}
 
-      {/* Gráfico de Fluxo de Caixa */}
+      {/* Painel de Decisões Inteligentes */}
       <Card>
         <CardHeader>
           <CardTitle className="text-lg font-semibold flex items-center gap-2">
-            <BarChart3 className="w-5 h-5" />
-            Fluxo de Caixa (6 meses)
+            <Lightbulb className="w-5 h-5" />
+            Central de Decisões Financeiras
           </CardTitle>
         </CardHeader>
         <CardContent>
-          <ResponsiveContainer width="100%" height={200}>
-            <LineChart data={cashFlowData}>
-              <XAxis dataKey="month" />
-              <YAxis />
-              <Tooltip 
-                formatter={(value: any, name: string) => [
-                  `R$ ${value.toFixed(2)}`, 
-                  name === 'receitas' ? 'Receitas' : 
-                  name === 'despesas' ? 'Despesas' : 'Saldo'
-                ]}
-              />
-              <Line type="monotone" dataKey="receitas" stroke="#00FF66" strokeWidth={2} />
-              <Line type="monotone" dataKey="despesas" stroke="#FF4D4D" strokeWidth={2} />
-              <Line type="monotone" dataKey="saldo" stroke="#A020F0" strokeWidth={2} />
-            </LineChart>
-          </ResponsiveContainer>
+          <div className="grid md:grid-cols-2 gap-6">
+            {/* Análise de Performance */}
+            <div className="space-y-4">
+              <h4 className="font-medium text-sm text-muted-foreground uppercase tracking-wide">
+                Performance Este Mês
+              </h4>
+              
+              <div className="space-y-3">
+                <div className="flex items-center justify-between p-3 rounded-lg bg-muted/50">
+                  <div className="flex items-center gap-3">
+                    <div className={`w-2 h-2 rounded-full ${
+                      financialData.netResult >= 0 ? 'bg-success' : 'bg-danger'
+                    }`} />
+                    <span className="text-sm font-medium">Resultado Mensal</span>
+                  </div>
+                  <div className="text-right">
+                    <p className={`font-bold ${
+                      financialData.netResult >= 0 ? 'text-success' : 'text-danger'
+                    }`}>
+                      {financialData.netResult >= 0 ? '+' : ''}R$ {financialData.netResult.toFixed(2)}
+                    </p>
+                    <p className="text-xs text-muted-foreground">
+                      {financialData.netResult >= 0 ? 'Sobrou dinheiro' : 'Gastou mais que ganhou'}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-between p-3 rounded-lg bg-muted/50">
+                  <div className="flex items-center gap-3">
+                    <div className="w-2 h-2 rounded-full bg-info" />
+                    <span className="text-sm font-medium">Taxa de Economia</span>
+                  </div>
+                  <div className="text-right">
+                    <p className="font-bold text-info">
+                      {financialData.monthlyIncome > 0 
+                        ? ((financialData.netResult / financialData.monthlyIncome) * 100).toFixed(1)
+                        : '0.0'
+                      }%
+                    </p>
+                    <p className="text-xs text-muted-foreground">
+                      Meta recomendada: 20%
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-between p-3 rounded-lg bg-muted/50">
+                  <div className="flex items-center gap-3">
+                    <div className="w-2 h-2 rounded-full bg-warning" />
+                    <span className="text-sm font-medium">Gasto por Dia</span>
+                  </div>
+                  <div className="text-right">
+                    <p className="font-bold text-warning">
+                      R$ {(financialData.monthlyExpenses / new Date().getDate()).toFixed(2)}
+                    </p>
+                    <p className="text-xs text-muted-foreground">
+                      Média diária atual
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Sugestões Acionáveis */}
+            <div className="space-y-4">
+              <h4 className="font-medium text-sm text-muted-foreground uppercase tracking-wide">
+                Ações Recomendadas
+              </h4>
+              
+              <div className="space-y-3">
+                {/* Sugestão baseada no resultado mensal */}
+                {financialData.netResult < 0 && (
+                  <div className="p-3 rounded-lg border border-danger/20 bg-danger/5">
+                    <div className="flex items-start gap-3">
+                      <AlertCircle className="w-4 h-4 text-danger mt-0.5" />
+                      <div className="flex-1">
+                        <p className="text-sm font-medium text-danger">Urgente: Reduzir Gastos</p>
+                        <p className="text-xs text-muted-foreground mt-1">
+                          Você gastou R$ {Math.abs(financialData.netResult).toFixed(2)} a mais que ganhou
+                        </p>
+                        <Button size="sm" variant="outline" className="mt-2 h-7 text-xs" 
+                               onClick={() => setLocation('/transactions')}>
+                          Analisar Gastos
+                        </Button>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {/* Sugestão de economia */}
+                {financialData.netResult >= 0 && financialData.netResult < financialData.monthlyIncome * 0.2 && (
+                  <div className="p-3 rounded-lg border border-warning/20 bg-warning/5">
+                    <div className="flex items-start gap-3">
+                      <Target className="w-4 h-4 text-warning mt-0.5" />
+                      <div className="flex-1">
+                        <p className="text-sm font-medium text-warning">Potencial de Economia</p>
+                        <p className="text-xs text-muted-foreground mt-1">
+                          Tente economizar mais R$ {(financialData.monthlyIncome * 0.2 - financialData.netResult).toFixed(2)} para atingir 20%
+                        </p>
+                        <Button size="sm" variant="outline" className="mt-2 h-7 text-xs"
+                               onClick={() => setLocation('/planning')}>
+                          Criar Meta
+                        </Button>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {/* Sugestão para categoria mais cara */}
+                {financialData.expenseCategories?.length > 0 && (
+                  <div className="p-3 rounded-lg border border-info/20 bg-info/5">
+                    <div className="flex items-start gap-3">
+                      <PieChart className="w-4 h-4 text-info mt-0.5" />
+                      <div className="flex-1">
+                        <p className="text-sm font-medium text-info">Categoria com Maior Gasto</p>
+                        <p className="text-xs text-muted-foreground mt-1">
+                          {financialData.expenseCategories[0]?.name}: R$ {financialData.expenseCategories[0]?.value?.toFixed(2)}
+                        </p>
+                        <Button size="sm" variant="outline" className="mt-2 h-7 text-xs"
+                               onClick={() => setLocation('/transactions')}>
+                          Ver Detalhes
+                        </Button>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {/* Sugestão de investimento */}
+                {financialData.netResult > financialData.monthlyIncome * 0.2 && (
+                  <div className="p-3 rounded-lg border border-success/20 bg-success/5">
+                    <div className="flex items-start gap-3">
+                      <TrendingUp className="w-4 h-4 text-success mt-0.5" />
+                      <div className="flex-1">
+                        <p className="text-sm font-medium text-success">Excelente! Sobrou Dinheiro</p>
+                        <p className="text-xs text-muted-foreground mt-1">
+                          Considere investir R$ {(financialData.netResult * 0.8).toFixed(2)} desta sobra
+                        </p>
+                        <Button size="sm" variant="outline" className="mt-2 h-7 text-xs"
+                               onClick={() => setLocation('/planning')}>
+                          Criar Meta de Investimento
+                        </Button>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {/* Sugestão sobre contas pendentes */}
+                {(financialData.pendingTransactions?.length > 0 || financialData.scheduledTransactions?.length > 0) && (
+                  <div className="p-3 rounded-lg border border-warning/20 bg-warning/5">
+                    <div className="flex items-start gap-3">
+                      <Clock className="w-4 h-4 text-warning mt-0.5" />
+                      <div className="flex-1">
+                        <p className="text-sm font-medium text-warning">Contas Pendentes</p>
+                        <p className="text-xs text-muted-foreground mt-1">
+                          {(financialData.pendingTransactions?.length || 0) + (financialData.scheduledTransactions?.length || 0)} transação(ões) aguardando pagamento
+                        </p>
+                        <Button size="sm" variant="outline" className="mt-2 h-7 text-xs"
+                               onClick={() => setLocation('/bills')}>
+                          Gerenciar Contas
+                        </Button>
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
         </CardContent>
       </Card>
 
