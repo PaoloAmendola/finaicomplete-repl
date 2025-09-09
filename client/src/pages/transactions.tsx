@@ -16,7 +16,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Separator } from "@/components/ui/separator";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { useToast } from "@/hooks/use-toast";
-import { mockTransactions } from "@/data/mock-data";
+import { api } from "@/lib/api";
 
 interface FilterState {
   period: string;
@@ -42,6 +42,8 @@ export default function Transactions() {
   const [page, setPage] = useState(1);
   const [hasMore, setHasMore] = useState(true);
   const [showAddModal, setShowAddModal] = useState(false);
+  const [transactions, setTransactions] = useState<any[]>([]);
+  const [isLoadingData, setIsLoadingData] = useState(true);
   const ITEMS_PER_PAGE = 20;
   
   const [filters, setFilters] = useState<FilterState>({
@@ -73,6 +75,29 @@ export default function Transactions() {
     { id: "Salário", label: "Salário", icon: "💰" }
   ];
 
+  // Carregar transações da API
+  const loadTransactions = async () => {
+    try {
+      setIsLoadingData(true);
+      const data = await api.getTransactions();
+      setTransactions(data);
+    } catch (error) {
+      console.error("Erro ao carregar transações:", error);
+      toast({
+        title: "Erro ao carregar transações",
+        description: "Não foi possível carregar as transações.",
+        variant: "destructive"
+      });
+    } finally {
+      setIsLoadingData(false);
+    }
+  };
+
+  // Carregar dados na inicialização
+  useEffect(() => {
+    loadTransactions();
+  }, []);
+
   const amountPresets = [
     { label: "Até R$ 50", min: 0, max: 50 },
     { label: "R$ 50-200", min: 50, max: 200 },
@@ -95,7 +120,7 @@ export default function Transactions() {
   };
 
   const filteredAndSortedTransactions = useMemo(() => {
-    let filtered = mockTransactions.filter((transaction) => {
+    let filtered = transactions.filter((transaction) => {
       // Search filter
       const matchesSearch = transaction.description.toLowerCase().includes(searchTerm.toLowerCase()) ||
                            transaction.category.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -166,7 +191,7 @@ export default function Transactions() {
   }, [searchTerm, filters, sortBy, sortOrder]);
 
   const groupedTransactions = useMemo(() => {
-    const groups: { [key: string]: typeof mockTransactions } = {};
+    const groups: { [key: string]: typeof transactions } = {};
     
     filteredAndSortedTransactions.forEach((transaction) => {
       let key;
@@ -202,8 +227,8 @@ export default function Transactions() {
     return groups;
   }, [filteredAndSortedTransactions, groupBy]);
 
-  const getGroupTotal = (transactions: typeof mockTransactions) => {
-    return transactions.reduce((sum, t) => {
+  const getGroupTotal = (groupTransactions: typeof transactions) => {
+    return groupTransactions.reduce((sum, t) => {
       const amount = parseFloat(t.amount);
       return t.type === "income" ? sum + amount : sum - Math.abs(amount);
     }, 0);
@@ -290,6 +315,22 @@ export default function Transactions() {
     (filters.types.length > 0 ? 1 : 0) +
     (filters.period !== "all" ? 1 : 0) +
     (filters.minAmount > 0 || filters.maxAmount < 10000 ? 1 : 0);
+
+  if (isLoadingData) {
+    return (
+      <div className="flex flex-col mobile-height">
+        <div className="p-4 bg-background border-b">
+          <div className="h-8 bg-muted rounded animate-pulse w-48 mb-4" />
+          <div className="h-4 bg-muted rounded animate-pulse w-32" />
+        </div>
+        <div className="flex-1 p-4 space-y-4">
+          {[...Array(8)].map((_, i) => (
+            <TransactionSkeleton key={i} />
+          ))}
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="flex flex-col mobile-height">
@@ -800,7 +841,7 @@ export default function Transactions() {
           </div>
         )}
 
-        {filteredAndSortedTransactions.length === 0 && !isLoading && (
+        {filteredAndSortedTransactions.length === 0 && !isLoading && !isLoadingData && (
           <div className="text-center py-12">
             <Search className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
             <p className="text-lg font-medium text-muted-foreground">Nenhuma transação encontrada</p>
