@@ -314,8 +314,8 @@ export const mockAPI = {
     for (const compra of mockComprasParceladas) {
       const parcela = compra.parcelas.find((p: any) => p.id === id);
       if (parcela) {
-        parcela.status = "pago";
-        parcela.paidAt = new Date().toISOString();
+        parcela.status = "paga";
+        parcela.paid_at = new Date().toISOString();
         return parcela;
       }
     }
