@@ -45,6 +45,10 @@ export interface APIInterface {
   getBills(): Promise<any[]>;
   updateBillStatus(id: string, status: string): Promise<any>;
 
+  // Atualizar Status de Transações
+  updateTransactionStatus(id: string, status: string): Promise<any>;
+  payTransaction(id: string): Promise<any>;
+
   // Custos Fixos
   getCosts(): Promise<any[]>;
 

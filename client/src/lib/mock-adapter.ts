@@ -90,6 +90,15 @@ export const mockAPI = {
       account: "Conta Principal",
       date: new Date(data.caixa_data),
       createdAt: new Date(),
+      // IMPORTANTE: Preservar status original
+      status: data.status || "a_pagar",
+      dueDate: data.caixa_data, // Data de vencimento
+      competencyDate: data.competencia_data, // Data de competência
+      paymentMethod: data.forma_pagamento,
+      // Campos para controle de pagamento
+      isPaid: data.status === "pago",
+      isScheduled: data.status === "agendado",
+      isPending: data.status === "a_pagar",
       // Campos extras do formulário
       ...data
     };
@@ -250,6 +259,30 @@ export const mockAPI = {
     throw new Error("Conta não encontrada");
   },
 
+  // === ATUALIZAR STATUS DE TRANSAÇÃO ===
+  async updateTransactionStatus(id: string, status: string) {
+    await delay();
+    const index = mockState.transactions.findIndex(t => t.id === id);
+    if (index !== -1) {
+      mockState.transactions[index] = { 
+        ...mockState.transactions[index], 
+        status,
+        isPaid: status === "pago",
+        isScheduled: status === "agendado", 
+        isPending: status === "a_pagar",
+        paidAt: status === "pago" ? new Date() : null
+      };
+      return mockState.transactions[index];
+    }
+    throw new Error("Transação não encontrada");
+  },
+
+  // === PAGAR TRANSAÇÃO ===
+  async payTransaction(id: string) {
+    await delay();
+    return this.updateTransactionStatus(id, "pago");
+  },
+
   // === CUSTOS FIXOS ===
   async getCosts() {
     await delay();
@@ -264,8 +297,13 @@ export const mockAPI = {
     const currentMonth = now.getMonth();
     const currentYear = now.getFullYear();
     
-    // Calcular dados do mês atual
-    const currentMonthTransactions = mockState.transactions.filter(t => {
+    // Filtrar apenas transações PAGAS para cálculos de saldo
+    const paidTransactions = mockState.transactions.filter(t => 
+      t.status === 'pago' || t.isPaid === true || (!t.status && !t.isPaid && !t.isPending && !t.isScheduled)
+    );
+    
+    // Calcular dados do mês atual (apenas transações pagas)
+    const currentMonthTransactions = paidTransactions.filter(t => {
       const date = new Date(t.date);
       return date.getMonth() === currentMonth && date.getFullYear() === currentYear;
     });
@@ -278,13 +316,41 @@ export const mockAPI = {
       .filter(t => t.type === 'expense')
       .reduce((sum, t) => sum + Math.abs(parseFloat(t.amount)), 0);
     
-    const totalIncome = mockState.transactions
+    // Saldo total (apenas transações efetivamente pagas)
+    const totalIncome = paidTransactions
       .filter(t => t.type === 'income')
       .reduce((sum, t) => sum + parseFloat(t.amount), 0);
     
-    const totalExpenses = mockState.transactions
+    const totalExpenses = paidTransactions
       .filter(t => t.type === 'expense')
       .reduce((sum, t) => sum + Math.abs(parseFloat(t.amount)), 0);
+    
+    // Separar transações pendentes e agendadas
+    const pendingTransactions = mockState.transactions.filter(t => 
+      t.status === 'a_pagar' || t.isPending === true
+    );
+    
+    const scheduledTransactions = mockState.transactions.filter(t => 
+      t.status === 'agendado' || t.isScheduled === true
+    );
+    
+    // Calcular categorias de despesas (apenas pagas)
+    const expenseCategories = currentMonthTransactions
+      .filter(t => t.type === 'expense')
+      .reduce((acc: any[], t) => {
+        const category = t.category || 'Outros';
+        const existing = acc.find(c => c.name === category);
+        if (existing) {
+          existing.value += Math.abs(parseFloat(t.amount));
+        } else {
+          acc.push({
+            name: category,
+            value: Math.abs(parseFloat(t.amount)),
+            color: getCategoryColor(category)
+          });
+        }
+        return acc;
+      }, []);
     
     return {
       currentBalance: totalIncome - totalExpenses,
@@ -294,7 +360,11 @@ export const mockAPI = {
       transactions: mockState.transactions,
       bills: mockState.bills,
       goals: mockState.goals,
-      cards: mockState.cards
+      cards: mockState.cards,
+      // Separar transações por status
+      pendingTransactions,
+      scheduledTransactions,
+      expenseCategories
     };
   },
 
@@ -330,6 +400,20 @@ export const mockAPI = {
     return suggestions;
   }
 };
+
+// Função auxiliar para cores das categorias
+function getCategoryColor(category: string): string {
+  const colors = {
+    'Alimentação': '#FF6B6B',
+    'Transporte': '#4ECDC4', 
+    'Moradia': '#45B7D1',
+    'Saúde': '#96CEB4',
+    'Entretenimento': '#FECA57',
+    'Educação': '#6C5CE7',
+    'Outros': '#A0A0A0'
+  };
+  return colors[category as keyof typeof colors] || '#A0A0A0';
+}
 
 // Log para debug (apenas em desenvolvimento)
 if (import.meta.env.DEV) {
