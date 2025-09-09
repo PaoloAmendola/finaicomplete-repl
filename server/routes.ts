@@ -607,11 +607,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       // Get financial context for AI
-      const [transactions, bills, cards] = await Promise.all([
+      const [transactions, bills] = await Promise.all([
         storage.getTransactions(),
-        storage.getBills(), 
-        storage.getCards()
+        storage.getBills()
       ]);
+      const cards = []; // Mock cards for now
 
       const contextData = {
         transactions: transactions.slice(0, 10),

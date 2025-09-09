@@ -3,7 +3,8 @@ import {
   Search, ShoppingCart, TrendingUp, Car, Coffee, ChevronLeft, Filter, 
   SlidersHorizontal, ArrowUpDown, Calendar, CreditCard, DollarSign,
   Edit2, Copy, Trash2, Archive, ChevronDown, ChevronUp, X, Check,
-  Clock, MapPin, Tag, Hash, Loader2, RefreshCw
+  Clock, MapPin, Tag, Hash, Loader2, RefreshCw, Download, Save, 
+  Bookmark, AlertCircle, CheckCircle, Clock4
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -56,6 +57,8 @@ export default function Transactions() {
     paymentMethods: []
   });
 
+  const [savedFilters, setSavedFilters] = useState<Array<{name: string, filters: FilterState}>>([]);
+
   const periodPresets = [
     { id: "today", label: "Hoje" },
     { id: "week", label: "Esta semana" },
@@ -73,6 +76,22 @@ export default function Transactions() {
     { id: "Compras", label: "Compras", icon: "🛍️" },
     { id: "Educação", label: "Educação", icon: "📚" },
     { id: "Salário", label: "Salário", icon: "💰" }
+  ];
+
+  const statusOptions = [
+    { id: "paid", label: "Pago", icon: CheckCircle, color: "text-success" },
+    { id: "pending", label: "Pendente", icon: Clock4, color: "text-warning" },
+    { id: "overdue", label: "Vencido", icon: AlertCircle, color: "text-danger" },
+    { id: "scheduled", label: "Agendado", icon: Calendar, color: "text-info" }
+  ];
+
+  const paymentMethods = [
+    { id: "credit_card", label: "Cartão de Crédito", icon: "💳" },
+    { id: "debit_card", label: "Cartão de Débito", icon: "💳" },
+    { id: "pix", label: "PIX", icon: "📱" },
+    { id: "bank_transfer", label: "Transferência", icon: "🏦" },
+    { id: "cash", label: "Dinheiro", icon: "💵" },
+    { id: "boleto", label: "Boleto", icon: "📄" }
   ];
 
   // Carregar transações da API
@@ -162,7 +181,15 @@ export default function Transactions() {
       // Type filter
       const matchesType = filters.types.length === 0 || filters.types.includes(transaction.type);
 
-      return matchesSearch && matchesPeriod && matchesCategory && matchesAmount && matchesType;
+      // Status filter
+      const matchesStatus = filters.status.length === 0 || filters.status.includes(transaction.status || 'paid');
+
+      // Payment method filter
+      const matchesPaymentMethod = filters.paymentMethods.length === 0 || 
+                                   filters.paymentMethods.includes(transaction.paymentMethod || 'credit_card');
+
+      return matchesSearch && matchesPeriod && matchesCategory && matchesAmount && 
+             matchesType && matchesStatus && matchesPaymentMethod;
     });
 
     // Sort
@@ -313,8 +340,44 @@ export default function Transactions() {
   const activeFiltersCount = 
     (filters.categories.length > 0 ? 1 : 0) +
     (filters.types.length > 0 ? 1 : 0) +
+    (filters.status.length > 0 ? 1 : 0) +
+    (filters.paymentMethods.length > 0 ? 1 : 0) +
     (filters.period !== "all" ? 1 : 0) +
     (filters.minAmount > 0 || filters.maxAmount < 10000 ? 1 : 0);
+
+  // Função para exportar dados
+  const handleExport = () => {
+    const csvContent = "data:text/csv;charset=utf-8," + 
+      "Data,Descrição,Categoria,Tipo,Valor,Status,Forma de Pagamento\n" +
+      filteredAndSortedTransactions.map(t => 
+        `${new Date(t.date).toLocaleDateString('pt-BR')},${t.description},${t.category},${t.type === 'income' ? 'Receita' : 'Despesa'},${t.amount},${t.status || 'Pago'},${t.paymentMethod || 'N/A'}`
+      ).join("\n");
+    
+    const encodedUri = encodeURI(csvContent);
+    const link = document.createElement("a");
+    link.setAttribute("href", encodedUri);
+    link.setAttribute("download", `transacoes_${new Date().toISOString().split('T')[0]}.csv`);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+
+    toast({
+      title: "Exportação concluída",
+      description: `${filteredAndSortedTransactions.length} transações exportadas para CSV`
+    });
+  };
+
+  // Função para salvar filtros
+  const handleSaveFilters = () => {
+    const name = prompt("Nome para este conjunto de filtros:");
+    if (name) {
+      setSavedFilters(prev => [...prev, { name, filters }]);
+      toast({
+        title: "Filtros salvos",
+        description: `Filtros salvos como "${name}"`
+      });
+    }
+  };
 
   if (isLoadingData) {
     return (
@@ -533,28 +596,142 @@ export default function Transactions() {
                         ))}
                       </div>
                     </div>
+
+                    <Separator />
+
+                    {/* Status */}
+                    <div>
+                      <h4 className="font-medium mb-3">Status da Transação</h4>
+                      <div className="space-y-2">
+                        {statusOptions.map((status) => {
+                          const Icon = status.icon;
+                          return (
+                            <div key={status.id} className="flex items-center space-x-2">
+                              <Checkbox
+                                id={status.id}
+                                checked={filters.status.includes(status.id)}
+                                onCheckedChange={(checked) => {
+                                  if (checked) {
+                                    setFilters(prev => ({ 
+                                      ...prev, 
+                                      status: [...prev.status, status.id] 
+                                    }));
+                                  } else {
+                                    setFilters(prev => ({ 
+                                      ...prev, 
+                                      status: prev.status.filter(s => s !== status.id) 
+                                    }));
+                                  }
+                                }}
+                              />
+                              <label htmlFor={status.id} className={`text-sm flex items-center space-x-2 ${status.color}`}>
+                                <Icon className="w-4 h-4" />
+                                <span>{status.label}</span>
+                              </label>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+
+                    <Separator />
+
+                    {/* Formas de Pagamento */}
+                    <div>
+                      <div className="flex items-center justify-between mb-3">
+                        <h4 className="font-medium">Formas de Pagamento</h4>
+                        <div className="flex space-x-2">
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => setFilters(prev => ({ ...prev, paymentMethods: paymentMethods.map(p => p.id) }))}
+                          >
+                            Todas
+                          </Button>
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => setFilters(prev => ({ ...prev, paymentMethods: [] }))}
+                          >
+                            Limpar
+                          </Button>
+                        </div>
+                      </div>
+                      <div className="grid grid-cols-2 gap-2">
+                        {paymentMethods.map((method) => (
+                          <div key={method.id} className="flex items-center space-x-2">
+                            <Checkbox
+                              id={method.id}
+                              checked={filters.paymentMethods.includes(method.id)}
+                              onCheckedChange={(checked) => {
+                                if (checked) {
+                                  setFilters(prev => ({ 
+                                    ...prev, 
+                                    paymentMethods: [...prev.paymentMethods, method.id] 
+                                  }));
+                                } else {
+                                  setFilters(prev => ({ 
+                                    ...prev, 
+                                    paymentMethods: prev.paymentMethods.filter(p => p !== method.id) 
+                                  }));
+                                }
+                              }}
+                            />
+                            <label htmlFor={method.id} className="text-sm flex items-center space-x-1">
+                              <span>{method.icon}</span>
+                              <span>{method.label}</span>
+                            </label>
+                          </div>
+                        ))}
+                      </div>
+                      {filters.paymentMethods.length > 0 && (
+                        <p className="text-xs text-muted-foreground mt-2">
+                          {filters.paymentMethods.length} forma(s) selecionada(s)
+                        </p>
+                      )}
+                    </div>
                   </div>
                 </ScrollArea>
                 <div className="flex justify-between pt-4 border-t">
-                  <Button
-                    variant="outline"
-                    onClick={() => {
-                      setFilters({
-                        period: "all",
-                        categories: [],
-                        minAmount: 0,
-                        maxAmount: 10000,
-                        types: [],
-                        status: [],
-                        paymentMethods: []
-                      });
-                    }}
-                  >
-                    Limpar Filtros
-                  </Button>
-                  <Button onClick={() => setShowFilters(false)}>
-                    Aplicar
-                  </Button>
+                  <div className="flex space-x-2">
+                    <Button
+                      variant="outline"
+                      onClick={() => {
+                        setFilters({
+                          period: "all",
+                          categories: [],
+                          minAmount: 0,
+                          maxAmount: 10000,
+                          types: [],
+                          status: [],
+                          paymentMethods: []
+                        });
+                      }}
+                    >
+                      Limpar Filtros
+                    </Button>
+                    {activeFiltersCount > 0 && (
+                      <Button
+                        variant="outline"
+                        onClick={handleSaveFilters}
+                      >
+                        <Bookmark className="w-4 h-4 mr-1" />
+                        Salvar
+                      </Button>
+                    )}
+                  </div>
+                  <div className="flex space-x-2">
+                    <Button
+                      variant="outline"
+                      onClick={handleExport}
+                    >
+                      <Download className="w-4 h-4 mr-1" />
+                      Exportar
+                    </Button>
+                    <Button onClick={() => setShowFilters(false)}>
+                      Aplicar
+                    </Button>
+                  </div>
                 </div>
               </DialogContent>
             </Dialog>
@@ -608,6 +785,32 @@ export default function Transactions() {
                   onClick={() => setFilters(prev => ({ 
                     ...prev, 
                     types: prev.types.filter(t => t !== type) 
+                  }))}
+                />
+              </Badge>
+            ))}
+            {filters.status.map(status => (
+              <Badge key={status} variant="secondary" className="flex items-center space-x-1">
+                <Clock4 className="w-3 h-3" />
+                <span>{statusOptions.find(s => s.id === status)?.label}</span>
+                <X 
+                  className="w-3 h-3 cursor-pointer" 
+                  onClick={() => setFilters(prev => ({ 
+                    ...prev, 
+                    status: prev.status.filter(s => s !== status) 
+                  }))}
+                />
+              </Badge>
+            ))}
+            {filters.paymentMethods.map(method => (
+              <Badge key={method} variant="secondary" className="flex items-center space-x-1">
+                <CreditCard className="w-3 h-3" />
+                <span>{paymentMethods.find(p => p.id === method)?.label}</span>
+                <X 
+                  className="w-3 h-3 cursor-pointer" 
+                  onClick={() => setFilters(prev => ({ 
+                    ...prev, 
+                    paymentMethods: prev.paymentMethods.filter(p => p !== method) 
                   }))}
                 />
               </Badge>
