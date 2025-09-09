@@ -1,0 +1,327 @@
+/**
+ * Mock Adapter - Gerencia dados em memória para desenvolvimento
+ * ⚠️ Dados não persistem entre reloads - apenas para prototipagem
+ */
+
+import { mockTransactions, mockCards, mockBills, mockFinancialGoals } from "@/data/mock-data";
+
+// Estado global em memória
+let mockState = {
+  transactions: [...mockTransactions],
+  cards: [...mockCards],
+  bills: [...mockBills], 
+  goals: [...mockFinancialGoals],
+  installments: [] as any[],
+  recurrences: [] as any[],
+  costs: [] as any[]
+};
+
+// Simular delay de rede
+const delay = (ms: number = 300) => new Promise(resolve => setTimeout(resolve, ms));
+
+// Tipos para as operações
+interface Transaction {
+  id?: string;
+  tipo: "receita" | "despesa";
+  descricao: string;
+  categoria: string;
+  subcategoria?: string;
+  competencia_data: string;
+  caixa_data: string;
+  valor_total: number;
+  juros_multa_valor?: number;
+  forma_pagamento: string;
+  status: string;
+  assinatura_servico_fixo?: boolean;
+  categoria_especial?: string;
+  recorrente?: boolean;
+  recorrencia_id?: string;
+  cartao_id?: string;
+  group_id?: string;
+  tags?: string[];
+}
+
+interface Goal {
+  id?: string;
+  titulo: string;
+  valor_objetivo: number;
+  valor_inicial?: number;
+  data_meta: string;
+  categoria_meta: string;
+}
+
+interface Card {
+  id?: string;
+  nome: string;
+  bandeira: string;
+  limite_total: number;
+  dia_fechamento: number;
+  dia_vencimento: number;
+}
+
+interface Installment {
+  id?: string;
+  transaction_master_id: string;
+  parcela_num: number;
+  parcelas_qtd: number;
+  valor_parcela: number;
+  vencimento: string;
+  status: string;
+}
+
+export const mockAPI = {
+  // === TRANSAÇÕES ===
+  async createTransaction(data: Transaction) {
+    await delay();
+    
+    const newTransaction = {
+      ...data,
+      id: Date.now().toString(),
+      type: data.tipo === "receita" ? "income" : "expense",
+      amount: data.valor_total.toString(),
+      date: data.caixa_data,
+      created_at: new Date().toISOString()
+    };
+    
+    mockState.transactions.push(newTransaction);
+    
+    // Se for parcelado, criar parcelas
+    if (data.forma_pagamento === "cartao_credito" && data.group_id) {
+      // Lógica de parcelas será implementada quando necessário
+    }
+    
+    // Se for recorrente, criar regra
+    if (data.recorrente) {
+      // Lógica de recorrência será implementada quando necessário
+    }
+    
+    // Se for assinatura, adicionar aos custos
+    if (data.assinatura_servico_fixo) {
+      const newCost = {
+        id: Date.now().toString(),
+        transaction_id: newTransaction.id,
+        tipo_especial: data.categoria_especial || "Assinatura",
+        ativo: true,
+        valor_mensal: data.valor_total,
+        created_at: new Date().toISOString()
+      };
+      mockState.costs.push(newCost);
+    }
+    
+    return newTransaction;
+  },
+
+  async getTransactions() {
+    await delay();
+    return mockState.transactions;
+  },
+
+  async updateTransaction(id: string, data: Partial<Transaction>) {
+    await delay();
+    const index = mockState.transactions.findIndex(t => t.id === id);
+    if (index !== -1) {
+      mockState.transactions[index] = { ...mockState.transactions[index], ...data };
+      return mockState.transactions[index];
+    }
+    throw new Error("Transação não encontrada");
+  },
+
+  async deleteTransaction(id: string) {
+    await delay();
+    const index = mockState.transactions.findIndex(t => t.id === id);
+    if (index !== -1) {
+      mockState.transactions.splice(index, 1);
+      return true;
+    }
+    return false;
+  },
+
+  // === METAS ===
+  async createGoal(data: Goal) {
+    await delay();
+    
+    const newGoal = {
+      ...data,
+      id: Date.now().toString(),
+      valor_atual: data.valor_inicial || 0,
+      created_at: new Date().toISOString()
+    };
+    
+    mockState.goals.push(newGoal);
+    return newGoal;
+  },
+
+  async getGoals() {
+    await delay();
+    return mockState.goals;
+  },
+
+  async updateGoal(id: string, data: Partial<Goal>) {
+    await delay();
+    const index = mockState.goals.findIndex(g => g.id === id);
+    if (index !== -1) {
+      mockState.goals[index] = { ...mockState.goals[index], ...data };
+      return mockState.goals[index];
+    }
+    throw new Error("Meta não encontrada");
+  },
+
+  // === CARTÕES ===
+  async createCard(data: Card) {
+    await delay();
+    
+    const newCard = {
+      ...data,
+      id: Date.now().toString(),
+      created_at: new Date().toISOString()
+    };
+    
+    mockState.cards.push(newCard);
+    return newCard;
+  },
+
+  async getCards() {
+    await delay();
+    return mockState.cards;
+  },
+
+  async updateCard(id: string, data: Partial<Card>) {
+    await delay();
+    const index = mockState.cards.findIndex(c => c.id === id);
+    if (index !== -1) {
+      mockState.cards[index] = { ...mockState.cards[index], ...data };
+      return mockState.cards[index];
+    }
+    throw new Error("Cartão não encontrado");
+  },
+
+  // === PARCELAS ===
+  async createInstallments(installments: Installment[]) {
+    await delay();
+    
+    const newInstallments = installments.map(installment => ({
+      ...installment,
+      id: Date.now().toString() + Math.random(),
+      created_at: new Date().toISOString()
+    }));
+    
+    mockState.installments.push(...newInstallments);
+    return newInstallments;
+  },
+
+  async getInstallments() {
+    await delay();
+    return mockState.installments;
+  },
+
+  // === CONTAS A PAGAR ===
+  async getBills() {
+    await delay();
+    return mockState.bills;
+  },
+
+  async updateBillStatus(id: string, status: string) {
+    await delay();
+    const index = mockState.bills.findIndex(b => b.id === id);
+    if (index !== -1) {
+      mockState.bills[index] = { 
+        ...mockState.bills[index], 
+        status,
+        updated_at: new Date().toISOString()
+      };
+      return mockState.bills[index];
+    }
+    throw new Error("Conta não encontrada");
+  },
+
+  // === CUSTOS FIXOS ===
+  async getCosts() {
+    await delay();
+    return mockState.costs;
+  },
+
+  // === ANALYTICS/DASHBOARD ===
+  async getDashboardData() {
+    await delay();
+    
+    const now = new Date();
+    const currentMonth = now.getMonth();
+    const currentYear = now.getFullYear();
+    
+    // Calcular dados do mês atual
+    const currentMonthTransactions = mockState.transactions.filter(t => {
+      const date = new Date(t.date);
+      return date.getMonth() === currentMonth && date.getFullYear() === currentYear;
+    });
+    
+    const monthlyIncome = currentMonthTransactions
+      .filter(t => t.type === 'income')
+      .reduce((sum, t) => sum + parseFloat(t.amount), 0);
+    
+    const monthlyExpenses = currentMonthTransactions
+      .filter(t => t.type === 'expense')
+      .reduce((sum, t) => sum + Math.abs(parseFloat(t.amount)), 0);
+    
+    const totalIncome = mockState.transactions
+      .filter(t => t.type === 'income')
+      .reduce((sum, t) => sum + parseFloat(t.amount), 0);
+    
+    const totalExpenses = mockState.transactions
+      .filter(t => t.type === 'expense')
+      .reduce((sum, t) => sum + Math.abs(parseFloat(t.amount)), 0);
+    
+    return {
+      currentBalance: totalIncome - totalExpenses,
+      monthlyIncome,
+      monthlyExpenses,
+      netResult: monthlyIncome - monthlyExpenses,
+      transactions: mockState.transactions,
+      bills: mockState.bills,
+      goals: mockState.goals,
+      cards: mockState.cards
+    };
+  },
+
+  // === UTILS ===
+  async resetMockData() {
+    await delay();
+    mockState = {
+      transactions: [...mockTransactions],
+      cards: [...mockCards],
+      bills: [...mockBills],
+      goals: [...mockFinancialGoals],
+      installments: [],
+      recurrences: [],
+      costs: []
+    };
+    return true;
+  },
+
+  // === SIMULAÇÃO DE IA ===
+  async analyzeTransaction(transactionData: any) {
+    await delay(800); // Simular processamento de IA
+    
+    const suggestions = {
+      category: transactionData.descricao.toLowerCase().includes('mercado') ? 'Alimentação' : 'Outros',
+      isRecurring: ['spotify', 'netflix', 'internet', 'academia'].some(term => 
+        transactionData.descricao.toLowerCase().includes(term)
+      ),
+      isSubscription: ['spotify', 'netflix', 'academia', 'plano'].some(term => 
+        transactionData.descricao.toLowerCase().includes(term)
+      )
+    };
+    
+    return suggestions;
+  }
+};
+
+// Log para debug (apenas em desenvolvimento)
+if (import.meta.env.DEV) {
+  console.log("🧪 Mock Adapter carregado - dados em memória ativa");
+  console.log("📊 Estado inicial:", {
+    transactions: mockState.transactions.length,
+    cards: mockState.cards.length,
+    bills: mockState.bills.length,
+    goals: mockState.goals.length
+  });
+}
