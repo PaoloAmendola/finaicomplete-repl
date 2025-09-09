@@ -597,6 +597,76 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // AI Chat endpoint
+  app.post("/api/chat", async (req, res) => {
+    try {
+      const { message } = req.body;
+      
+      if (!message) {
+        return res.status(400).json({ error: "Message is required" });
+      }
+
+      // Get financial context for AI
+      const [transactions, bills, cards] = await Promise.all([
+        storage.getTransactions(),
+        storage.getBills(), 
+        storage.getCards()
+      ]);
+
+      const contextData = {
+        transactions: transactions.slice(0, 10),
+        bills: bills.filter((b: any) => b.status !== 'paid'),
+        cards: cards,
+        totalBalance: transactions.reduce((acc: number, t: any) => 
+          acc + (t.type === 'income' ? parseFloat(t.amount) : -parseFloat(t.amount)), 0),
+        monthlyExpenses: transactions
+          .filter((t: any) => t.type === 'expense')
+          .reduce((acc: number, t: any) => acc + parseFloat(t.amount), 0)
+      };
+
+      // Use the existing financialAI service
+      const financialData = {
+        currentBalance: contextData.totalBalance,
+        monthlyIncome: contextData.totalBalance > 0 ? contextData.monthlyExpenses + 500 : contextData.monthlyExpenses - 200,
+        monthlyExpenses: contextData.monthlyExpenses,
+        transactions: contextData.transactions,
+        bills: contextData.bills,
+        goals: [],
+        creditCards: contextData.cards
+      };
+
+      const aiResponse = await financialAI.analyzeFinances({
+        userMessage: message,
+        financialData: financialData
+      });
+      
+      res.json({
+        content: aiResponse.message || "Desculpe, não consegui processar sua pergunta adequadamente.",
+        suggestions: aiResponse.suggestions || [
+          "Como está minha situação financeira?",
+          "Dicas para economizar mais?",
+          "Analisar meus gastos",
+          "Estratégias de investimento"
+        ],
+        data: { insights: aiResponse.insights, actions: aiResponse.actions }
+      });
+
+    } catch (error) {
+      console.error('Erro no chat AI:', error);
+      res.status(500).json({ 
+        error: "Erro interno no processamento",
+        content: "Desculpe, houve um problema ao processar sua mensagem. Tente novamente.",
+        suggestions: [
+          "Como está minha situação financeira?",
+          "Dicas para economizar?",
+          "Analisar gastos",
+          "Sugestões de investimento"
+        ],
+        data: {}
+      });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }

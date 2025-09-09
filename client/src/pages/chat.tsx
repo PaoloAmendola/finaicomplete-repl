@@ -156,29 +156,21 @@ Como posso ajudar você hoje?`,
   };
 
   const generateAIResponse = async (userMessage: string) => {
-    // Obter dados financeiros atuais para contexto
-    const [transactions, bills, cards] = await Promise.all([
-      api.getTransactions(),
-      api.getBills(), 
-      api.getCards()
-    ]);
+    // Chamar API do servidor que integra com OpenAI
+    const response = await fetch('/api/chat', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ message: userMessage })
+    });
 
-    // Simular análise com OpenAI usando dados reais
-    const contextData = {
-      transactions: transactions.slice(0, 10), // Últimas 10 transações
-      bills: bills.filter((b: any) => b.status !== 'pago'),
-      cards: cards,
-      totalBalance: transactions.reduce((acc: number, t: any) => 
-        acc + (t.type === 'receita' ? parseFloat(t.amount) : -parseFloat(t.amount)), 0),
-      monthlyExpenses: transactions
-        .filter((t: any) => t.type === 'despesa')
-        .reduce((acc: number, t: any) => acc + parseFloat(t.amount), 0)
-    };
+    if (!response.ok) {
+      throw new Error('Falha na comunicação com o servidor');
+    }
 
-    // Análise baseada na pergunta do usuário
-    let response = analyzeUserQuery(userMessage, contextData);
-    
-    return response;
+    const result = await response.json();
+    return result;
   };
 
   const analyzeUserQuery = (query: string, data: any) => {
