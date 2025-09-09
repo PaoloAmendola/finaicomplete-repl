@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { 
   Calendar, Filter, TrendingUp, Clock, AlertTriangle, DollarSign, Eye, EyeOff,
   ChevronDown, ChevronUp, Download, CheckCircle2, CreditCard, Upload, 
@@ -18,6 +18,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Separator } from "@/components/ui/separator";
 import { useToast } from "@/hooks/use-toast";
 import { mockCartoes, mockComprasParceladas } from "@/data/mock-data";
+import { api } from "@/lib/api";
 import { 
   calcularStatusParcela, 
   calcularResumoCompra,
@@ -45,6 +46,48 @@ export default function Parceladas() {
   const [isProcessing, setIsProcessing] = useState(false);
   const [ocrResults, setOcrResults] = useState<any[]>([]);
   const [activeTab, setActiveTab] = useState("overview");
+  const [isLoading, setIsLoading] = useState(false);
+  const [installments, setInstallments] = useState<any[]>([]);
+
+  // Carregar parcelas da API
+  const loadInstallments = async () => {
+    try {
+      const data = await api.getInstallments();
+      setInstallments(data);
+    } catch (error) {
+      console.error("Erro ao carregar parcelas:", error);
+    }
+  };
+
+  // Carregar dados na inicialização
+  useEffect(() => {
+    loadInstallments();
+  }, []);
+
+  // Pagar parcela individual
+  const handlePayInstallment = async (installmentId: string, parcelaNumero: number, compraDescricao: string) => {
+    setIsLoading(true);
+    try {
+      await api.payInstallment(installmentId);
+      
+      toast({
+        title: "Parcela paga com sucesso",
+        description: `Parcela ${parcelaNumero} de "${compraDescricao}" foi marcada como paga`
+      });
+      
+      // Recarregar dados
+      await loadInstallments();
+    } catch (error) {
+      console.error("Erro ao pagar parcela:", error);
+      toast({
+        title: "Erro ao processar pagamento",
+        description: "Não foi possível processar o pagamento. Tente novamente.",
+        variant: "destructive"
+      });
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
   // Calcular totais consolidados
   const totaisConsolidados = useMemo(() => {
@@ -569,14 +612,38 @@ export default function Parceladas() {
                                   </div>
                                 </div>
                                 
-                                <div className="text-right">
-                                  <p className="font-semibold">
-                                    {showValues ? `R$ ${valorTotal.toFixed(2)}` : "R$ ••••"}
-                                  </p>
-                                  {statusInfo.status === 'vencida' && statusInfo.valor_com_juros && (
-                                    <p className="text-xs text-danger">
-                                      +R$ {(statusInfo.valor_com_juros - parcela.valor_parcela + (statusInfo.valor_multa || 0)).toFixed(2)} juros/multa
+                                <div className="flex items-center gap-2">
+                                  <div className="text-right">
+                                    <p className="font-semibold">
+                                      {showValues ? `R$ ${valorTotal.toFixed(2)}` : "R$ ••••"}
                                     </p>
+                                    {statusInfo.status === 'vencida' && statusInfo.valor_com_juros && (
+                                      <p className="text-xs text-danger">
+                                        +R$ {(statusInfo.valor_com_juros - parcela.valor_parcela + (statusInfo.valor_multa || 0)).toFixed(2)} juros/multa
+                                      </p>
+                                    )}
+                                  </div>
+                                  
+                                  {statusInfo.status !== 'paga' && (
+                                    <Button 
+                                      variant={statusInfo.status === 'vencida' ? "destructive" : "outline"} 
+                                      size="sm"
+                                      onClick={() => handlePayInstallment(
+                                        `${compra.id}-${parcela.numero_parcela}`,
+                                        parcela.numero_parcela,
+                                        compra.descricao
+                                      )}
+                                      disabled={isLoading}
+                                      data-testid={`pay-installment-${compra.id}-${parcela.numero_parcela}`}
+                                    >
+                                      {isLoading ? "..." : statusInfo.status === 'vencida' ? 'Pagar Agora' : 'Pagar'}
+                                    </Button>
+                                  )}
+                                  
+                                  {statusInfo.status === 'paga' && (
+                                    <Badge variant="default" className="text-xs">
+                                      ✓ Paga
+                                    </Badge>
                                   )}
                                 </div>
                               </div>

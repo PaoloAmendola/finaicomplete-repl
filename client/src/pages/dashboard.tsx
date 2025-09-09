@@ -31,7 +31,7 @@ import { Separator } from "@/components/ui/separator";
 import { useToast } from "@/hooks/use-toast";
 import QuickActionsModal from "@/components/modals/quick-actions-modal";
 import { api } from "@/lib/api";
-import { PieChart as RechartsPieChart, Pie, Cell, ResponsiveContainer } from "recharts";
+import { PieChart as RechartsPieChart, Pie, Cell, ResponsiveContainer, Tooltip } from "recharts";
 
 export default function Dashboard() {
   const { toast } = useToast();

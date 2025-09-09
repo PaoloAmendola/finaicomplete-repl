@@ -49,6 +49,9 @@ export interface APIInterface {
   updateTransactionStatus(id: string, status: string): Promise<any>;
   payTransaction(id: string): Promise<any>;
 
+  // Parcelas individuais
+  payInstallment(id: string): Promise<any>;
+
   // Custos Fixos
   getCosts(): Promise<any[]>;
 

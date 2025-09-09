@@ -45,6 +45,8 @@ interface Transaction {
   recorrencia_id?: string;
   cartao_id?: string;
   group_id?: string;
+  parcelas_qtd?: number;
+  juros_ao_mes_percent?: number;
   tags?: string[];
 }
 
@@ -115,6 +117,8 @@ export const mockAPI = {
       recorrente: data.recorrente,
       recorrencia_id: data.recorrencia_id,
       cartao_id: data.cartao_id,
+      parcelas_qtd: data.parcelas_qtd,
+      juros_ao_mes_percent: data.juros_ao_mes_percent,
       tags: data.tags || []
     };
     
@@ -297,6 +301,22 @@ export const mockAPI = {
   async payTransaction(id: string) {
     await delay();
     return this.updateTransactionStatus(id, "pago");
+  },
+
+  // === PAGAR PARCELA INDIVIDUAL ===
+  async payInstallment(id: string) {
+    await delay();
+    const index = mockState.installments.findIndex((i: any) => i.id === id);
+    if (index !== -1) {
+      const installment = mockState.installments[index] as any;
+      mockState.installments[index] = { 
+        ...installment, 
+        status: "pago",
+        paidAt: new Date()
+      };
+      return mockState.installments[index];
+    }
+    throw new Error("Parcela não encontrada");
   },
 
   // === CUSTOS FIXOS ===

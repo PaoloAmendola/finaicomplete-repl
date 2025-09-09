@@ -98,6 +98,23 @@ export const supabaseAdapter = {
     throw new Error("Supabase adapter não está pronto. Use MOCK_MODE=true");
   },
 
+  // === ATUALIZAR STATUS DE TRANSAÇÕES ===
+  async updateTransactionStatus(id: string, status: string) {
+    console.warn("Supabase não implementado ainda - use MOCK_MODE=true");
+    throw new Error("Supabase adapter não está pronto. Use MOCK_MODE=true");
+  },
+
+  async payTransaction(id: string) {
+    console.warn("Supabase não implementado ainda - use MOCK_MODE=true");
+    throw new Error("Supabase adapter não está pronto. Use MOCK_MODE=true");
+  },
+
+  // === PARCELAS INDIVIDUAIS ===
+  async payInstallment(id: string) {
+    console.warn("Supabase não implementado ainda - use MOCK_MODE=true");
+    throw new Error("Supabase adapter não está pronto. Use MOCK_MODE=true");
+  },
+
   // === ANALYTICS/DASHBOARD ===
   async getDashboardData() {
     console.warn("Supabase não implementado ainda - use MOCK_MODE=true");
